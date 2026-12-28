@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connectly – Connect. Share. Explore.</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           DESIGN TOKENS & THEME VARIABLES
+           ========================================= */
+        :root {
+            --primary-green: #16A34A;
+            --primary-green-hover: #15803D;
+            --secondary-blue: #2563EB;
+            --secondary-blue-hover: #1D4ED8;
+            --accent-red: #EF4444;
+            --accent-red-soft: rgba(239, 68, 68, 0.12);
+
+            --bg-body: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #F1F5F9;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --border-color: #E2E8F0;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+            --navbar-bg: rgba(255, 255, 255, 0.90);
+            --brand-gradient: linear-gradient(135deg, #16A34A 0%, #2563EB 60%, #EF4444 100%);
+            --story-gradient: linear-gradient(45deg, #16A34A, #2563EB, #EF4444);
+            --radius-card: 18px;
+            --radius-btn: 12px;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0F172A;
+            --bg-card: #1E293B;
+            --bg-subtle: #334155;
+            --text-main: #F1F5F9;
+            --text-muted: #94A3B8;
+            --border-color: #334155;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+            --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+            --navbar-bg: rgba(30, 41, 59, 0.90);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: background-color 0.25s ease, color 0.25s ease;
+            padding-top: 72px;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+
+        @media (min-width: 992px) {
+            body {
+                padding-bottom: 24px;
+            }
+        }
+
+        h1, h2, h3, h4, h5, .brand-text {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* =========================================
+           NAVIGATION BAR (STICKY TOP)
+           ========================================= */
+        .top-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 68px;
+            background-color: var(--navbar-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1030;
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .brand-logo-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--brand-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.15rem;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .brand-text {
+            font-weight: 800;
+            font-size: 1.35rem;
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 310px;
+        }
+
+        .nav-search {
+            background-color: var(--bg-subtle);
+            border: 1px solid transparent;
+            border-radius: 999px;
+            padding: 8px 16px 8px 40px;
+            color: var(--text-main);
+            width: 100%;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .nav-search:focus {
+            outline: none;
+            background-color: var(--bg-card);
+            border-color: var(--secondary-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .nav-search::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Search Dropdown */
+        .search-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            max-height: 360px;
+            overflow-y: auto;
+            z-index: 1100;
+            padding: 8px;
+        }
+
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .search-result-item:hover {
+            background-color: var(--bg-subtle);
+        }
+
+        .nav-icon-btn {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-icon-btn:hover {
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+        }
+
+        .nav-icon-btn.active {
+            color: var(--primary-green);
+            background-color: rgba(22, 163, 74, 0.12);
+        }
+
+        .badge-dot {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background-color: var(--accent-red);
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-card);
+        }
+
+        .btn-create-post {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-blue));
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 8px 18px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-create-post:hover {
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+        }
+
+        /* =========================================
+           MOBILE BOTTOM NAVIGATION
+           ========================================= */
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background-color: var(--navbar-bg);
+            backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border-color);
+            z-index: 1030;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+        }
+
+        /* =========================================
+           CARDS & COMMON COMPONENTS
+           ========================================= */
+        .c-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-sm);
+            transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+        }
+
+        .avatar-xs {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .avatar-sm {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .avatar-md {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .verified-badge {
+            color: var(--secondary-blue);
+            font-size: 0.85rem;
+            margin-left: 4px;
+        }
+
+        .clickable-user {
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+
+        .clickable-user:hover {
+            opacity: 0.85;
+            text-decoration: underline;
+        }
+
+        /* =========================================
+           STORIES SECTION
+           ========================================= */
+        .stories-row {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            scrollbar-width: none;
+        }
+
+        .stories-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .story-item {
+            flex: 0 0 auto;
+            width: 78px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .story-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .story-ring {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            padding: 3px;
+            background: var(--story-gradient);
+            margin: 0 auto 6px;
+            position: relative;
+        }
+
+        .story-ring.seen {
+            background: var(--border-color);
+        }
+
+        .story-ring img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--bg-card);
+        }
+
+        .story-add-icon {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-green);
+            color: #fff;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-card);
+        }
+
+        .story-name {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Story Viewer Modal */
+        .story-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.92);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .story-modal-overlay.show {
+            display: flex;
+        }
+
+        .story-viewer {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 82vh;
+            max-height: 720px;
+            border-radius: 22px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .story-progress-container {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            overflow: hidden;
+            z-index: 5;
+        }
+
+        .story-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #fff;
+            transition: width 0.08s linear;
+        }
+
+        /* =========================================
+           IMAGE PREVIEW BOX (POST, AVATAR, COVER)
+           ========================================= */
+        .image-preview-wrapper {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+        }
+
+        .image-preview-wrapper img {
+            width: 100%;
+            max-height: 320px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .preview-actions-bar {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-preview-ctrl {
+            background: rgba(15, 23, 42, 0.78);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            backdrop-filter: blur(6px);
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .btn-preview-ctrl:hover {
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        .btn-preview-ctrl.danger {
+            background: rgba(239, 68, 68, 0.9);
+        }
+
+        /* =========================================
+           FEED SORTING TABS
+           ========================================= */
+        .sort-pill {
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 0.87rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sort-pill:hover {
+            color: var(--text-main);
+            border-color: var(--text-muted);
+        }
+
+        .sort-pill.active {
+            background: var(--secondary-blue);
+            color: #fff;
+            border-color: var(--secondary-blue);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        /* =========================================
+           POST CARDS & INTERACTIONS
+           ========================================= */
+        .post-image {
+            width: 100%;
+            max-height: 460px;
+            object-fit: cover;
+            border-radius: 14px;
+            cursor: pointer;
+        }
+
+        .hashtag {
+            color: var(--secondary-blue);
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .hashtag:hover {
+            text-decoration: underline;
+        }
+
+        .post-action-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.88rem;
+            padding: 8px 12px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .post-action-btn:hover {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+        }
+
+        .post-action-btn.liked {
+            color: var(--accent-red);
+            background: var(--accent-red-soft);
+        }
+
+        .post-action-btn.saved {
+            color: var(--primary-green);
+            background: rgba(22, 163, 74, 0.12);
+        }
+
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.38); }
+            70% { transform: scale(0.92); }
+            100% { transform: scale(1); }
+        }
+
+        .heart-pop {
+            animation: heartPop 0.35s ease;
+        }
+
+        /* Follow Buttons */
+        .btn-follow {
+            background: var(--primary-green);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-follow:hover {
+            background: var(--primary-green-hover);
+            color: #fff;
+        }
+
+        .btn-follow.following {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        /* =========================================
+           EXPLORE GRID
+           ========================================= */
+        .explore-tile {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .explore-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.35s ease;
+        }
+
+        .explore-tile:hover img {
+            transform: scale(1.06);
+        }
+
+        .explore-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.78), transparent 55%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 14px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .explore-tile:hover .explore-overlay {
+            opacity: 1;
+        }
+
+        /* =========================================
+           MESSAGING VIEW
+           ========================================= */
+        .chat-bubble {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .chat-bubble.incoming {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-bubble.outgoing {
+            background: var(--secondary-blue);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .convo-item {
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .convo-item:hover, .convo-item.active {
+            background: var(--bg-subtle);
+        }
+
+        /* =========================================
+           PROFILE VIEW
+           ========================================= */
+        .profile-cover {
+            height: 230px;
+            width: 100%;
+            object-fit: cover;
+            border-top-left-radius: var(--radius-card);
+            border-top-right-radius: var(--radius-card);
+        }
+
+        .profile-avatar-lg {
+            width: 116px;
+            height: 116px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid var(--bg-card);
+            margin-top: -58px;
+            background: var(--bg-card);
+        }
+
+        /* Custom Inputs */
+        .c-input {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 12px;
+            padding: 10px 14px;
+        }
+
+        .c-input:focus {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border-color: var(--secondary-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            outline: none;
+        }
+
+        .c-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Custom Modal Styling (Matches Theme) */
+        .modal-content {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+        }
+
+        .modal-header, .modal-footer {
+            border-color: var(--border-color);
+        }
+
+        [data-theme="dark"] .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+
+        /* Toast Container */
+        .toast-custom {
+            position: fixed;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #0F172A;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 2500;
+        }
+
+        .toast-custom.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (min-width: 992px) {
+            .toast-custom {
+                bottom: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================
+         STICKY TOP NAVIGATION BAR
+         ========================================= -->
+    <nav class="top-navbar d-flex align-items-center">
+        <div class="container-fluid px-3 px-lg-4">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+                <!-- Left: Logo & Functional Search -->
+                <div class="d-flex align-items-center gap-3 flex-grow-1 flex-md-grow-0">
+                    <a href="#" class="d-flex align-items-center gap-2 text-decoration-none" onclick="switchView('home'); return false;">
+                        <div class="brand-logo-icon">
+                            <i class="fa-solid fa-earth-americas"></i>
+                        </div>
+                        <div class="d-flex flex-column lh-1">
+                            <span class="brand-text">Connectly</span>
+                            <small class="d-none d-sm-block" style="font-size: 0.65rem; color: var(--text-muted); font-weight: 600;">Connect. Share. Explore.</small>
+                        </div>
+                    </a>
+
+                    <div class="search-wrapper d-none d-md-block ms-2">
+                        <i class="fa-solid fa-magnifying-glass position-absolute top-50 translate-middle-y ms-3" style="color: var(--text-muted); font-size: 0.85rem;"></i>
+                        <input type="text" id="globalSearch" class="nav-search" placeholder="Search @username, name, #tags..." autocomplete="off" oninput="handleGlobalSearch(this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); executeSearchView(this.value); }">
+                        <div id="navSearchDropdown" class="search-dropdown d-none"></div>
+                    </div>
+                </div>
+
+                <!-- Center: Desktop Nav Links -->
+                <div class="d-none d-lg-flex align-items-center gap-1">
+                    <button class="nav-icon-btn active" data-view="home" onclick="switchView('home')" title="Home Feed">
+                        <i class="fa-solid fa-house"></i>
+                    </button>
+                    <button class="nav-icon-btn" data-view="explore" onclick="switchView('explore')" title="Explore">
+                        <i class="fa-solid fa-compass"></i>
+                    </button>
+                    <button class="nav-icon-btn" data-view="messages" onclick="switchView('messages')" title="Messages">
+                        <i class="fa-solid fa-comment-dots"></i>
+                        <span class="badge-dot" style="background: var(--secondary-blue);">2</span>
+                    </button>
+                    <button class="nav-icon-btn" onclick="toggleNotifications()" title="Notifications">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="badge-dot" id="notifBadge">4</span>
+                    </button>
+                    <button class="nav-icon-btn" data-view="profile" onclick="openProfile(currentUserId)" title="My Profile">
+                        <i class="fa-solid fa-user"></i>
+                    </button>
+                </div>
+
+                <!-- Right: Actions -->
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn-create-post d-none d-sm-inline-flex align-items-center gap-2" onclick="focusComposer()">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Create Post</span>
+                    </button>
+                    <button class="nav-icon-btn" id="themeToggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode">
+                        <i class="fa-solid fa-moon" id="themeIcon"></i>
+                    </button>
+                    <img id="navbarAvatar" src="" alt="My Profile" class="avatar-sm border" style="cursor:pointer; border-color: var(--primary-green) !important; border-width: 2px !important;" onclick="openProfile(currentUserId)" title="My Profile">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Notifications Dropdown Panel -->
+    <div id="notifPanel" class="c-card shadow-lg position-fixed p-3 d-none" style="top: 76px; right: 20px; width: 320px; max-width: calc(100vw - 32px); z-index: 1050;">
+        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom" style="border-color: var(--border-color) !important;">
+            <h6 class="mb-0 fw-bold">Notifications</h6>
+            <button class="btn btn-sm p-0 text-decoration-none" style="color: var(--secondary-blue); font-size: 0.78rem;" onclick="markAllRead()">Mark all read</button>
+        </div>
+        <div class="d-flex flex-column gap-2" style="font-size: 0.85rem;">
+            <div class="d-flex align-items-center gap-2 p-2 rounded-3" style="background: var(--bg-subtle); cursor:pointer;" onclick="openProfile('aarav')">
+                <i class="fa-solid fa-heart" style="color: var(--accent-red);"></i>
+                <span><strong>Aarav Sharma</strong> liked your post.</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 p-2 rounded-3" style="background: var(--bg-subtle); cursor:pointer;" onclick="openProfile('priya')">
+                <i class="fa-solid fa-comment" style="color: var(--secondary-blue);"></i>
+                <span><strong>Priya Nair</strong> commented on your photo.</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 p-2 rounded-3" style="background: var(--bg-subtle); cursor:pointer;" onclick="openProfile('ananya')">
+                <i class="fa-solid fa-user-plus" style="color: var(--primary-green);"></i>
+                <span><strong>Ananya Reddy</strong> started following you.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         MAIN CONTENT CONTAINER
+         ========================================= -->
+    <main class="container-xl py-3 py-lg-4">
+
+        <!-- VIEW 1: HOME FEED -->
+        <div id="view-home" class="app-view">
+            <div class="row g-4">
+                <!-- Center Feed Column -->
+                <div class="col-12 col-lg-8">
+
+                    <!-- Stories Section -->
+                    <div class="c-card p-3 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold small" style="color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Stories</span>
+                            <span class="small" style="color: var(--secondary-blue); font-weight: 600;">24h Live</span>
+                        </div>
+                        <div class="stories-row" id="storiesRow">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Post Composer (Direct Photo Upload) -->
+                    <div class="c-card p-3 p-sm-4 mb-4" id="composerCard">
+                        <div class="d-flex gap-3">
+                            <img id="composerAvatar" src="" alt="You" class="avatar-md">
+                            <div class="flex-grow-1">
+                                <textarea id="postCaptionInput" class="c-input w-100 border-0" rows="2" placeholder="What's on your mind? Share something with #Connectly..."></textarea>
+
+                                <!-- Hidden direct file input -->
+                                <input type="file" id="postPhotoFile" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="d-none" onchange="handlePostImageSelect(event)">
+
+                                <!-- Live Image Preview for Composer -->
+                                <div id="postPreviewContainer" class="image-preview-wrapper mt-3 d-none">
+                                    <img id="postPreviewImg" src="" alt="Selected post photo preview">
+                                    <div class="preview-actions-bar">
+                                        <button type="button" class="btn-preview-ctrl" onclick="document.getElementById('postPhotoFile').click()">
+                                            <i class="fa-solid fa-rotate me-1"></i>Replace
+                                        </button>
+                                        <button type="button" class="btn-preview-ctrl danger" onclick="clearPostImage()">
+                                            <i class="fa-solid fa-xmark me-1"></i>Cancel
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top" style="border-color: var(--border-color) !important;">
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="post-action-btn py-1 px-2" onclick="document.getElementById('postPhotoFile').click()">
+                                            <i class="fa-solid fa-image" style="color: var(--primary-green);"></i>
+                                            <span class="d-none d-sm-inline">Upload Photo</span>
+                                        </button>
+                                        <button type="button" class="post-action-btn py-1 px-2" onclick="insertTag('#Connectly ')">
+                                            <i class="fa-solid fa-hashtag" style="color: var(--secondary-blue);"></i>
+                                            <span class="d-none d-sm-inline">Hashtag</span>
+                                        </button>
+                                        <button type="button" class="post-action-btn py-1 px-2" onclick="insertTag('✨ ')">
+                                            <i class="fa-solid fa-face-smile" style="color: var(--accent-red);"></i>
+                                            <span class="d-none d-sm-inline">Mood</span>
+                                        </button>
+                                    </div>
+                                    <button type="button" class="btn-create-post py-1 px-4" onclick="createPost()">
+                                        <i class="fa-solid fa-paper-plane me-1"></i> Post
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feed Sorting Tabs -->
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                        <div class="d-flex gap-2">
+                            <button class="sort-pill active" onclick="sortFeed('latest', this)"><i class="fa-solid fa-clock me-1"></i>Latest</button>
+                            <button class="sort-pill" onclick="sortFeed('popular', this)"><i class="fa-solid fa-fire me-1"></i>Popular</button>
+                            <button class="sort-pill" onclick="sortFeed('following', this)"><i class="fa-solid fa-user-group me-1"></i>Following</button>
+                        </div>
+                        <span class="small" style="color: var(--text-muted);" id="feedCountLabel">0 posts</span>
+                    </div>
+
+                    <!-- Posts Feed Container -->
+                    <div id="postsFeed" class="d-flex flex-column gap-4">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Right Sidebar Column -->
+                <div class="col-12 col-lg-4">
+                    <div class="d-flex flex-column gap-4 position-sticky" style="top: 88px;">
+
+                        <!-- Trending Hashtags -->
+                        <div class="c-card p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold mb-0"><i class="fa-solid fa-arrow-trend-up me-2" style="color: var(--accent-red);"></i>Trending Hashtags</h6>
+                                <span class="badge rounded-pill" style="background: var(--accent-red-soft); color: var(--accent-red);">India</span>
+                            </div>
+                            <div class="d-flex flex-column gap-2" id="trendingList">
+                                <!-- Rendered by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Suggested Users -->
+                        <div class="c-card p-3">
+                            <h6 class="fw-bold mb-3"><i class="fa-solid fa-user-plus me-2" style="color: var(--primary-green);"></i>Suggested Users</h6>
+                            <div class="d-flex flex-column gap-3" id="suggestedUsersList">
+                                <!-- Rendered by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Popular Posts Mini -->
+                        <div class="c-card p-3">
+                            <h6 class="fw-bold mb-3"><i class="fa-solid fa-star me-2" style="color: var(--secondary-blue);"></i>Popular Posts</h6>
+                            <div class="d-flex flex-column gap-3" id="popularPostsMini">
+                                <!-- Rendered by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Mini Footer -->
+                        <div class="px-2 small" style="color: var(--text-muted);">
+                            <div class="d-flex flex-wrap gap-2 mb-1">
+                                <a href="#" class="text-decoration-none text-reset" onclick="return false;">About</a> ·
+                                <a href="#" class="text-decoration-none text-reset" onclick="return false;">Privacy</a> ·
+                                <a href="#" class="text-decoration-none text-reset" onclick="return false;">Terms</a> ·
+                                <a href="#" class="text-decoration-none text-reset" onclick="return false;">Help</a>
+                            </div>
+                            <div>© 2026 Connectly. Connect. Share. Explore.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: EXPLORE (Functional Search + People Directory + Grid) -->
+        <div id="view-explore" class="app-view d-none">
+            <div class="c-card p-4 mb-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                    <div>
+                        <h4 class="fw-bold mb-1">Explore Connectly</h4>
+                        <p class="mb-0 small" style="color: var(--text-muted);">Search Indian creators, view profiles, and discover trending moments.</p>
+                    </div>
+                    <div class="position-relative" style="min-width: 260px; max-width: 360px; width: 100%;">
+                        <i class="fa-solid fa-magnifying-glass position-absolute top-50 translate-middle-y ms-3" style="color: var(--text-muted); font-size: 0.85rem;"></i>
+                        <input type="text" id="exploreSearchInput" class="nav-search" placeholder="Filter people by name or @username..." oninput="renderExplorePeople(this.value)">
+                    </div>
+                </div>
+
+                <!-- Matching People Results -->
+                <h6 class="fw-bold mb-3"><i class="fa-solid fa-users me-2" style="color: var(--secondary-blue);"></i>People</h6>
+                <div class="row g-3 mb-4" id="explorePeopleGrid">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <!-- Explore Photos Grid -->
+                <h6 class="fw-bold mb-3"><i class="fa-solid fa-fire me-2" style="color: var(--accent-red);"></i>Trending Media</h6>
+                <div class="row g-3" id="exploreGrid">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: MESSAGES -->
+        <div id="view-messages" class="app-view d-none">
+            <div class="c-card overflow-hidden" style="min-height: 540px;">
+                <div class="row g-0 h-100">
+                    <!-- Conversation List -->
+                    <div class="col-12 col-md-4 border-end" style="border-color: var(--border-color) !important;">
+                        <div class="p-3 border-bottom" style="border-color: var(--border-color) !important;">
+                            <h5 class="fw-bold mb-0">Messages</h5>
+                        </div>
+                        <div class="p-2 d-flex flex-column gap-1" id="convoList">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Chat Area -->
+                    <div class="col-12 col-md-8 d-flex flex-column" style="height: 540px;">
+                        <div class="p-3 border-bottom d-flex align-items-center gap-2" style="border-color: var(--border-color) !important;">
+                            <strong id="activeChatName">Aarav Sharma</strong>
+                            <span class="badge rounded-pill" style="background: rgba(22, 163, 74, 0.15); color: var(--primary-green); font-size: 0.7rem;">Online</span>
+                        </div>
+                        <div class="flex-grow-1 p-3 overflow-auto d-flex flex-column gap-3" id="chatMessages">
+                            <div class="d-flex justify-content-start">
+                                <div class="chat-bubble incoming">Namaste! Saw your latest post on Connectly — super clean work! 🙌</div>
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <div class="chat-bubble outgoing">Thanks a lot! Always great connecting with creators across India.</div>
+                            </div>
+                        </div>
+                        <div class="p-3 border-top" style="border-color: var(--border-color) !important;">
+                            <form class="d-flex gap-2" onsubmit="sendChatMessage(event)">
+                                <input type="text" id="chatInput" class="c-input flex-grow-1" placeholder="Write a message..." autocomplete="off">
+                                <button type="submit" class="btn-create-post px-4">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 4: DYNAMIC USER PROFILE VIEW -->
+        <div id="view-profile" class="app-view d-none">
+            <div id="profileHeaderCard" class="c-card overflow-hidden mb-4">
+                <!-- Rendered dynamically by JS -->
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0" id="profilePostsTitle">Posts</h5>
+                <button id="resetDemoBtn" class="btn btn-sm btn-outline-secondary rounded-pill px-3 d-none" onclick="resetDemoData()">
+                    <i class="fa-solid fa-rotate-left me-1"></i> Reset Demo Data
+                </button>
+            </div>
+            <div id="profilePostsContainer" class="d-flex flex-column gap-4">
+                <!-- Rendered dynamically by JS -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- =========================================
+         MOBILE BOTTOM NAVIGATION
+         ========================================= -->
+    <nav class="mobile-bottom-nav d-lg-none">
+        <button class="nav-icon-btn active" data-view="home" onclick="switchView('home')"><i class="fa-solid fa-house"></i></button>
+        <button class="nav-icon-btn" data-view="explore" onclick="switchView('explore')"><i class="fa-solid fa-compass"></i></button>
+        <button class="btn-create-post rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;" onclick="switchView('home'); focusComposer();"><i class="fa-solid fa-plus"></i></button>
+        <button class="nav-icon-btn" data-view="messages" onclick="switchView('messages')"><i class="fa-solid fa-comment-dots"></i></button>
+        <button class="nav-icon-btn" data-view="profile" onclick="openProfile(currentUserId)"><i class="fa-solid fa-user"></i></button>
+    </nav>
+
+    <!-- =========================================
+         EDIT PROFILE MODAL
+         ========================================= -->
+    <div class="modal fade" id="editProfileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-pen me-2" style="color: var(--primary-green);"></i>Edit Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form onsubmit="saveProfileChanges(event)">
+                    <div class="modal-body d-flex flex-column gap-3">
+                        <!-- Cover Photo Upload + Preview -->
+                        <div>
+                            <label class="form-label fw-semibold small mb-1">Cover Photo</label>
+                            <input type="file" id="editCoverFile" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="d-none" onchange="handleEditImageSelect(event, 'cover')">
+                            <div class="image-preview-wrapper">
+                                <img id="editCoverPreview" src="" alt="Cover preview" style="height: 150px; object-fit: cover;">
+                                <div class="preview-actions-bar">
+                                    <button type="button" class="btn-preview-ctrl" onclick="document.getElementById('editCoverFile').click()">
+                                        <i class="fa-solid fa-camera me-1"></i>Replace
+                                    </button>
+                                    <button type="button" class="btn-preview-ctrl danger" onclick="cancelEditImage('cover')">
+                                        <i class="fa-solid fa-xmark me-1"></i>Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Profile Picture Upload + Preview -->
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <input type="file" id="editAvatarFile" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="d-none" onchange="handleEditImageSelect(event, 'avatar')">
+                            <img id="editAvatarPreview" src="" alt="Avatar preview" style="width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary-green);">
+                            <div>
+                                <div class="fw-semibold small mb-1">Profile Picture</div>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" onclick="document.getElementById('editAvatarFile').click()">
+                                        <i class="fa-solid fa-upload me-1"></i>Upload / Replace
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" onclick="cancelEditImage('avatar')">
+                                        Cancel
+                                    </button>
+                                </div>
+                                <div class="small mt-1" style="color: var(--text-muted); font-size: 0.72rem;">Supports JPG, JPEG, PNG, WebP</div>
+                            </div>
+                        </div>
+
+                        <!-- Text Fields -->
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label fw-semibold small">Full Name</label>
+                                <input type="text" id="editFullName" class="c-input w-100" required>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label fw-semibold small">Username</label>
+                                <div class="input-group">
+                                    <span class="input-group-text c-input border-end-0 rounded-end-0">@</span>
+                                    <input type="text" id="editUsername" class="c-input form-control border-start-0 rounded-start-0" required>
+                                </div>
+                                <div id="usernameError" class="small text-danger mt-1 d-none"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small">Bio</label>
+                                <textarea id="editBio" class="c-input w-100" rows="2"></textarea>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label fw-semibold small">Location</label>
+                                <input type="text" id="editLocation" class="c-input w-100" placeholder="City, India">
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label fw-semibold small">Website</label>
+                                <input type="text" id="editWebsite" class="c-input w-100" placeholder="https://example.com">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn-create-post px-4"><i class="fa-solid fa-check me-1"></i>Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         STORY VIEWER MODAL
+         ========================================= -->
+    <div id="storyModal" class="story-modal-overlay" onclick="closeStoryModal()">
+        <div class="story-viewer" onclick="event.stopPropagation()">
+            <div class="story-progress-container">
+                <div class="story-progress-bar" id="storyProgressBar"></div>
+            </div>
+            <div class="position-absolute top-0 start-0 end-0 p-3 pt-4 d-flex align-items-center justify-content-between" style="z-index: 5; background: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent);">
+                <div class="d-flex align-items-center gap-2 text-white">
+                    <img id="storyViewerAvatar" src="" class="avatar-sm border border-white" alt="User">
+                    <div>
+                        <div class="fw-bold small" id="storyViewerName"></div>
+                        <div style="font-size: 0.7rem; opacity: 0.85;">Just now</div>
+                    </div>
+                </div>
+                <button class="btn btn-sm text-white fs-5" onclick="closeStoryModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <img id="storyViewerImg" src="" class="w-100 h-100 object-fit-cover" alt="Story">
+            <div class="position-absolute bottom-0 start-0 end-0 p-4 text-white" style="background: linear-gradient(to top, rgba(0,0,0,0.75), transparent);">
+                <p class="mb-0 fw-medium" id="storyViewerCaption"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastMsg" class="toast-custom"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- =========================================
+         APPLICATION JAVASCRIPT (WITH localStorage)
+         ========================================= -->
+    <script>
+        const STORAGE_KEY = 'connectly_state_v2';
+        const currentUserId = 'raviteja';
+
+        /* ---------- DEFAULT SEED DATA (INDIAN PROFILES) ---------- */
+        function getDefaultState() {
+            return {
+                theme: 'light',
+                users: {
+                    raviteja: {
+                        id: 'raviteja',
+                        username: 'raviteja',
+                        fullName: 'Thota Raviteja',
+                        avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80',
+                        cover: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=80',
+                        bio: 'Full-stack developer & creator building Connectly. Sharing code, photography, and life from Punjab 🇮🇳',
+                        location: 'Punjab, India',
+                        website: 'https://connectly.in',
+                        joined: 'January 2025',
+                        verified: true,
+                        followers: 1284,
+                        followingCount: 4,
+                        isFollowing: false
+                    },
+                    aarav: {
+                        id: 'aarav',
+                        username: 'aarav.sharma',
+                        fullName: 'Aarav Sharma',
+                        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
+                        cover: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=80',
+                        bio: 'Software Engineer & filter coffee enthusiast in Namma Bengaluru ☕💻 Building scalable web apps.',
+                        location: 'Bengaluru, India',
+                        website: 'https://aarav.dev',
+                        joined: 'March 2024',
+                        verified: true,
+                        followers: 4210,
+                        followingCount: 312,
+                        isFollowing: true
+                    },
+                    priya: {
+                        id: 'priya',
+                        username: 'priya.nair',
+                        fullName: 'Priya Nair',
+                        avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80',
+                        cover: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1400&q=80',
+                        bio: 'Travel photographer capturing Kerala backwaters, coastal sunsets, and timeless stories 🌴📸',
+                        location: 'Kochi, India',
+                        website: 'https://priyanair.photo',
+                        joined: 'May 2024',
+                        verified: true,
+                        followers: 8930,
+                        followingCount: 418,
+                        isFollowing: true
+                    },
+                    rohan: {
+                        id: 'rohan',
+                        username: 'rohan.verma',
+                        fullName: 'Rohan Verma',
+                        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
+                        cover: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1400&q=80',
+                        bio: 'Street food explorer & cricket fanatic living in New Delhi. Chasing the best chole bhature & night drives 🏏',
+                        location: 'Delhi, India',
+                        website: 'https://rohanfood.in',
+                        joined: 'August 2024',
+                        verified: false,
+                        followers: 2150,
+                        followingCount: 540,
+                        isFollowing: true
+                    },
+                    ananya: {
+                        id: 'ananya',
+                        username: 'ananya.reddy',
+                        fullName: 'Ananya Reddy',
+                        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+                        cover: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=1400&q=80',
+                        bio: 'UI/UX Designer & visual storyteller from Hyderabad. Obsessed with clean typography, design systems, and Irani chai ✨',
+                        location: 'Hyderabad, India',
+                        website: 'https://ananyadesigns.in',
+                        joined: 'November 2024',
+                        verified: true,
+                        followers: 6340,
+                        followingCount: 289,
+                        isFollowing: true
+                    },
+                    vikram: {
+                        id: 'vikram',
+                        username: 'vikram.patel',
+                        fullName: 'Vikram Patel',
+                        avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80',
+                        cover: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1400&q=80',
+                        bio: 'Startup founder & architecture lover in Ahmedabad. Sharing lessons on entrepreneurship & heritage travel.',
+                        location: 'Ahmedabad, India',
+                        website: 'https://vikrampatel.co',
+                        joined: 'February 2025',
+                        verified: false,
+                        followers: 3420,
+                        followingCount: 195,
+                        isFollowing: false
+                    },
+                    meera: {
+                        id: 'meera',
+                        username: 'meera.iyer',
+                        fullName: 'Meera Iyer',
+                        avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=300&q=80',
+                        cover: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1400&q=80',
+                        bio: 'Classical musician, writer & coffee lover from Chennai 🎶 Mornings at Marina Beach, evenings on the veena.',
+                        location: 'Chennai, India',
+                        website: 'https://meeraiyer.in',
+                        joined: 'April 2025',
+                        verified: true,
+                        followers: 5180,
+                        followingCount: 304,
+                        isFollowing: false
+                    }
+                },
+                posts: [
+                    {
+                        id: 1001,
+                        authorId: 'priya',
+                        time: '20m ago',
+                        timestamp: Date.now() - 1200000,
+                        caption: 'Golden hour floating through the serene backwaters of Alleppey. Kerala never stops amazing me 🌴✨ #IncredibleIndia #Photography #Connectly',
+                        image: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1000&q=80',
+                        likes: 542,
+                        liked: false,
+                        saved: false,
+                        comments: [
+                            { authorId: 'aarav', text: 'Absolutely breathtaking frame, Priya!' },
+                            { authorId: 'meera', text: 'Adding this to my weekend escape list 😍' }
+                        ]
+                    },
+                    {
+                        id: 1002,
+                        authorId: 'aarav',
+                        time: '1h ago',
+                        timestamp: Date.now() - 3600000,
+                        caption: 'Late-night coding setup in Bengaluru with fresh filter coffee and zero bugs (for now) ☕💻 #TechIndia #Bengaluru #Connectly',
+                        image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=80',
+                        likes: 389,
+                        liked: true,
+                        saved: true,
+                        comments: [
+                            { authorId: 'raviteja', text: 'Super clean setup Aarav! 🚀' }
+                        ]
+                    },
+                    {
+                        id: 1003,
+                        authorId: 'ananya',
+                        time: '3h ago',
+                        timestamp: Date.now() - 10800000,
+                        caption: 'Experimenting with green, blue, and red design tokens for a brand-new social platform UI in Hyderabad. Which shade do you love most? #UIUX #Design #Connectly',
+                        image: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=1000&q=80',
+                        likes: 618,
+                        liked: false,
+                        saved: false,
+                        comments: [
+                            { authorId: 'vikram', text: 'That green + blue gradient looks ultra modern!' }
+                        ]
+                    },
+                    {
+                        id: 1004,
+                        authorId: 'rohan',
+                        time: '5h ago',
+                        timestamp: Date.now() - 18000000,
+                        caption: 'Evening lights around India Gate never get old. Delhi winters are officially the best vibe 🇮🇳✨ #Delhi #TravelDiaries #Connectly',
+                        image: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1000&q=80',
+                        likes: 472,
+                        liked: false,
+                        saved: false,
+                        comments: []
+                    },
+                    {
+                        id: 1005,
+                        authorId: 'meera',
+                        time: '8h ago',
+                        timestamp: Date.now() - 28800000,
+                        caption: 'Freshly brewed Madras filter coffee before morning practice. Wishing everyone a peaceful and creative weekend! ☕🎶 #Chennai #Music #Connectly',
+                        image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=80',
+                        likes: 311,
+                        liked: false,
+                        saved: false,
+                        comments: [
+                            { authorId: 'priya', text: 'Nothing beats authentic filter kaapi!' }
+                        ]
+                    }
+                ]
+            };
+        }
+
+        let appState = loadState();
+        let currentSort = 'latest';
+        let viewingProfileId = currentUserId;
+        let pendingPostImageData = null;
+        let pendingEditAvatar = null;
+        let pendingEditCover = null;
+        let editAvatarCleared = false;
+        let editCoverCleared = false;
+        let editProfileModalInstance = null;
+        let storyTimer = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.users && parsed.posts) return parsed;
+                }
+            } catch (err) {
+                console.warn('Could not load localStorage state:', err);
+            }
+            return getDefaultState();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                showToast('Storage almost full! Try a smaller image.');
+            }
+        }
+
+        function resetDemoData() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = getDefaultState();
+            applyTheme(appState.theme);
+            syncAllUI();
+            openProfile(currentUserId);
+            showToast('Demo data restored! 🔄');
+        }
+
+        /* ---------- THEME ---------- */
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+
+        function toggleTheme() {
+            appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+            applyTheme(appState.theme);
+            saveState();
+            showToast(appState.theme === 'dark' ? 'Dark mode enabled 🌙' : 'Light mode enabled ☀️');
+        }
+
+        /* ---------- SYNC CURRENT USER AVATAR EVERYWHERE ---------- */
+        function syncCurrentUserUI() {
+            const me = appState.users[currentUserId];
+            if (!me) return;
+            const navAv = document.getElementById('navbarAvatar');
+            const compAv = document.getElementById('composerAvatar');
+            if (navAv) navAv.src = me.avatar;
+            if (compAv) compAv.src = me.avatar;
+        }
+
+        function syncAllUI() {
+            syncCurrentUserUI();
+            renderStories();
+            renderFeed();
+            renderSidebar();
+            renderExplorePeople(document.getElementById('exploreSearchInput')?.value || '');
+            renderExploreGrid();
+            renderMessagesList();
+            if (!document.getElementById('view-profile').classList.contains('d-none')) {
+                renderProfileView(viewingProfileId);
+            }
+        }
+
+        /* ---------- VIEW SWITCHING ---------- */
+        function switchView(viewName) {
+            document.querySelectorAll('.app-view').forEach(v => v.classList.add('d-none'));
+            const target = document.getElementById('view-' + viewName);
+            if (target) target.classList.remove('d-none');
+
+            document.querySelectorAll('[data-view]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-view') === viewName);
+            });
+            document.getElementById('notifPanel').classList.add('d-none');
+            document.getElementById('navSearchDropdown').classList.add('d-none');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ---------- FUNCTIONAL SEARCH (NAVBAR + EXPLORE) ---------- */
+        function handleGlobalSearch(query) {
+            const dropdown = document.getElementById('navSearchDropdown');
+            const q = query.trim().toLowerCase();
+            if (!q) {
+                dropdown.classList.add('d-none');
+                renderFeed('');
+                return;
+            }
+
+            const matchingUsers = Object.values(appState.users).filter(u =>
+                u.fullName.toLowerCase().includes(q) ||
+                u.username.toLowerCase().includes(q) ||
+                u.location.toLowerCase().includes(q)
+            );
+
+            if (matchingUsers.length === 0) {
+                dropdown.innerHTML = `<div class="p-3 text-center small" style="color: var(--text-muted);">No users found for "${query}"</div>`;
+            } else {
+                dropdown.innerHTML = `
+                    <div class="px-2 py-1 small fw-bold" style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Matching Profiles</div>
+                    ${matchingUsers.map(u => `
+                        <div class="search-result-item" onclick="openProfile('${u.id}')">
+                            <img src="${u.avatar}" class="avatar-sm" alt="${u.fullName}">
+                            <div class="overflow-hidden flex-grow-1">
+                                <div class="fw-bold small text-truncate">${u.fullName} ${u.verified ? '<i class="fa-solid fa-circle-check verified-badge"></i>' : ''}</div>
+                                <div class="small text-truncate" style="color: var(--text-muted); font-size: 0.75rem;">@${u.username} · ${u.location}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+            }
+            dropdown.classList.remove('d-none');
+        }
+
+        function executeSearchView(query) {
+            document.getElementById('navSearchDropdown').classList.add('d-none');
+            switchView('explore');
+            const expInput = document.getElementById('exploreSearchInput');
+            if (expInput) {
+                expInput.value = query;
+                renderExplorePeople(query);
+            }
+        }
+
+        // Close search dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-wrapper')) {
+                const dd = document.getElementById('navSearchDropdown');
+                if (dd) dd.classList.add('d-none');
+            }
+        });
+
+        /* ---------- OPEN & RENDER ANY USER PROFILE ---------- */
+        function openProfile(userId) {
+            if (!appState.users[userId]) return;
+            viewingProfileId = userId;
+            switchView('profile');
+            renderProfileView(userId);
+        }
+
+        function renderProfileView(userId) {
+            const user = appState.users[userId];
+            if (!user) return;
+            const isMe = user.id === currentUserId;
+            const userPosts = appState.posts.filter(p => p.authorId === userId).sort((a, b) => b.timestamp - a.timestamp);
+            const followingCountDisplay = isMe
+                ? Object.values(appState.users).filter(u => u.id !== currentUserId && u.isFollowing).length
+                : user.followingCount;
+
+            document.getElementById('profileHeaderCard').innerHTML = `
+                <img src="${user.cover}" alt="${user.fullName} Cover" class="profile-cover" onerror="this.src='https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=80'">
+                <div class="px-4 pb-4">
+                    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+                        <div class="d-flex flex-wrap align-items-end gap-3">
+                            <img src="${user.avatar}" alt="${user.fullName}" class="profile-avatar-lg">
+                            <div class="pb-1">
+                                <h4 class="fw-bold mb-0 d-flex align-items-center">
+                                    ${user.fullName}
+                                    ${user.verified ? '<i class="fa-solid fa-circle-check verified-badge"></i>' : ''}
+                                </h4>
+                                <div class="small" style="color: var(--text-muted);">@${user.username} · <i class="fa-solid fa-location-dot me-1"></i>${user.location}</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            ${isMe
+                                ? `<button class="btn-create-post px-4 py-2" onclick="openEditProfileModal()"><i class="fa-solid fa-pen me-1"></i>Edit Profile</button>`
+                                : `<button class="btn-follow ${user.isFollowing ? 'following' : ''} px-4 py-2" onclick="toggleFollow('${user.id}')">${user.isFollowing ? 'Following' : 'Follow'}</button>`
+                            }
+                        </div>
+                    </div>
+
+                    <p class="mt-3 mb-2" style="max-width: 680px;">${user.bio || ''}</p>
+                    <div class="d-flex flex-wrap gap-3 small mb-3" style="color: var(--text-muted);">
+                        ${user.website ? `<span><i class="fa-solid fa-link me-1"></i><a href="${user.website}" target="_blank" class="text-decoration-none" style="color: var(--secondary-blue);">${user.website}</a></span>` : ''}
+                        <span><i class="fa-regular fa-calendar me-1"></i>Joined ${user.joined}</span>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-4 pt-3 border-top" style="border-color: var(--border-color) !important;">
+                        <div><strong class="me-1">${userPosts.length}</strong><span style="color: var(--text-muted);">Posts</span></div>
+                        <div><strong class="me-1">${user.followers.toLocaleString()}</strong><span style="color: var(--text-muted);">Followers</span></div>
+                        <div><strong class="me-1">${followingCountDisplay}</strong><span style="color: var(--text-muted);">Following</span></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('profilePostsTitle').textContent = isMe ? 'Your Posts' : `${user.fullName}'s Posts`;
+            document.getElementById('resetDemoBtn').classList.toggle('d-none', !isMe);
+
+            const container = document.getElementById('profilePostsContainer');
+            if (userPosts.length === 0) {
+                container.innerHTML = `<div class="c-card p-5 text-center" style="color: var(--text-muted);"><i class="fa-regular fa-images fa-2x mb-2 opacity-50"></i><p class="mb-0">No posts published yet.</p></div>`;
+            } else {
+                container.innerHTML = userPosts.map(p => buildPostCardHTML(p)).join('');
+            }
+        }
+
+        /* ---------- EDIT PROFILE MODAL WITH LIVE PREVIEWS ---------- */
+        function openEditProfileModal() {
+            const me = appState.users[currentUserId];
+            pendingEditAvatar = null;
+            pendingEditCover = null;
+            editAvatarCleared = false;
+            editCoverCleared = false;
+
+            document.getElementById('editFullName').value = me.fullName;
+            document.getElementById('editUsername').value = me.username;
+            document.getElementById('editBio').value = me.bio || '';
+            document.getElementById('editLocation').value = me.location || '';
+            document.getElementById('editWebsite').value = me.website || '';
+            document.getElementById('editAvatarPreview').src = me.avatar;
+            document.getElementById('editCoverPreview').src = me.cover;
+            document.getElementById('editAvatarFile').value = '';
+            document.getElementById('editCoverFile').value = '';
+            document.getElementById('usernameError').classList.add('d-none');
+
+            if (!editProfileModalInstance) {
+                editProfileModalInstance = new bootstrap.Modal(document.getElementById('editProfileModal'));
+            }
+            editProfileModalInstance.show();
+        }
+
+        function handleEditImageSelect(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                showToast('Please select a JPG, JPEG, PNG, or WebP image.');
+                event.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                if (type === 'avatar') {
+                    pendingEditAvatar = e.target.result;
+                    editAvatarCleared = false;
+                    document.getElementById('editAvatarPreview').src = pendingEditAvatar;
+                } else {
+                    pendingEditCover = e.target.result;
+                    editCoverCleared = false;
+                    document.getElementById('editCoverPreview').src = pendingEditCover;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function cancelEditImage(type) {
+            const me = appState.users[currentUserId];
+            if (type === 'avatar') {
+                pendingEditAvatar = null;
+                editAvatarCleared = true;
+                document.getElementById('editAvatarFile').value = '';
+                document.getElementById('editAvatarPreview').src = me.avatar;
+            } else {
+                pendingEditCover = null;
+                editCoverCleared = true;
+                document.getElementById('editCoverFile').value = '';
+                document.getElementById('editCoverPreview').src = me.cover;
+            }
+            showToast('Image change cancelled.');
+        }
+
+        function saveProfileChanges(e) {
+            e.preventDefault();
+            const me = appState.users[currentUserId];
+            const newFullName = document.getElementById('editFullName').value.trim();
+            const newUsername = document.getElementById('editUsername').value.trim().toLowerCase().replace(/\s+/g, '');
+            const errBox = document.getElementById('usernameError');
+
+            // Uniqueness check
+            const taken = Object.values(appState.users).some(u => u.id !== currentUserId && u.username.toLowerCase() === newUsername);
+            if (taken) {
+                errBox.textContent = `Username "@${newUsername}" is already taken.`;
+                errBox.classList.remove('d-none');
+                return;
+            }
+            errBox.classList.add('d-none');
+
+            me.fullName = newFullName || me.fullName;
+            me.username = newUsername || me.username;
+            me.bio = document.getElementById('editBio').value.trim();
+            me.location = document.getElementById('editLocation').value.trim();
+            me.website = document.getElementById('editWebsite').value.trim();
+
+            if (pendingEditAvatar && !editAvatarCleared) {
+                me.avatar = pendingEditAvatar;
+            }
+            if (pendingEditCover && !editCoverCleared) {
+                me.cover = pendingEditCover;
+            }
+
+            saveState();
+            syncAllUI();
+            if (editProfileModalInstance) editProfileModalInstance.hide();
+            showToast('Profile saved & synced across Connectly! ✅');
+        }
+
+        /* ---------- DIRECT PHOTO UPLOAD FOR POSTS ---------- */
+        function handlePostImageSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                showToast('Only JPG, JPEG, PNG, and WebP images are supported.');
+                event.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                pendingPostImageData = e.target.result;
+                document.getElementById('postPreviewImg').src = pendingPostImageData;
+                document.getElementById('postPreviewContainer').classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearPostImage() {
+            pendingPostImageData = null;
+            document.getElementById('postPhotoFile').value = '';
+            document.getElementById('postPreviewImg').src = '';
+            document.getElementById('postPreviewContainer').classList.add('d-none');
+        }
+
+        function focusComposer() {
+            switchView('home');
+            setTimeout(() => {
+                const input = document.getElementById('postCaptionInput');
+                input.focus();
+                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        function insertTag(text) {
+            const input = document.getElementById('postCaptionInput');
+            input.value += text;
+            input.focus();
+        }
+
+        function createPost() {
+            const captionEl = document.getElementById('postCaptionInput');
+            const caption = captionEl.value.trim();
+            if (!caption && !pendingPostImageData) {
+                showToast('Write a caption or upload a photo first!');
+                return;
+            }
+
+            const newPost = {
+                id: Date.now(),
+                authorId: currentUserId,
+                time: 'Just now',
+                timestamp: Date.now(),
+                caption: caption,
+                image: pendingPostImageData || null,
+                likes: 0,
+                liked: false,
+                saved: false,
+                comments: []
+            };
+
+            appState.posts.unshift(newPost);
+            captionEl.value = '';
+            clearPostImage();
+            saveState();
+            syncAllUI();
+            showToast('Post published! 🚀');
+        }
+
+        /* ---------- NOTIFICATIONS ---------- */
+        function toggleNotifications() {
+            document.getElementById('notifPanel').classList.toggle('d-none');
+        }
+        function markAllRead() {
+            document.getElementById('notifBadge').style.display = 'none';
+            showToast('All notifications marked as read');
+            document.getElementById('notifPanel').classList.add('d-none');
+        }
+
+        /* ---------- STORIES ---------- */
+        function renderStories() {
+            const storySamples = [
+                { id: currentUserId, isAdd: true },
+                { id: 'priya', img: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80', caption: 'Golden hour over Alleppey backwaters 🌴✨' },
+                { id: 'aarav', img: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80', caption: 'Shipping code from Bengaluru ☕💻' },
+                { id: 'ananya', img: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=800&q=80', caption: 'Fresh Connectly design system sketches!' },
+                { id: 'rohan', img: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=800&q=80', caption: 'Evening walk at India Gate, Delhi 🇮🇳' },
+                { id: 'meera', img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80', caption: 'Authentic Madras filter kaapi morning ☕' }
+            ];
+
+            document.getElementById('storiesRow').innerHTML = storySamples.map(s => {
+                const u = appState.users[s.id];
+                const firstName = u.fullName.split(' ')[0];
+                return `
+                    <div class="story-item" onclick="${s.isAdd ? 'focusComposer()' : `openStory('${s.id}', '${s.img}', '${s.caption.replace(/'/g, "\\'")}')`}">
+                        <div class="story-ring ${s.isAdd ? 'seen' : ''}">
+                            <img src="${u.avatar}" alt="${u.fullName}">
+                            ${s.isAdd ? '<span class="story-add-icon"><i class="fa-solid fa-plus"></i></span>' : ''}
+                        </div>
+                        <div class="story-name">${s.isAdd ? 'Your Story' : firstName}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openStory(userId, img, caption) {
+            const u = appState.users[userId];
+            if (!u) return;
+            document.getElementById('storyViewerAvatar').src = u.avatar;
+            document.getElementById('storyViewerName').textContent = u.fullName;
+            document.getElementById('storyViewerImg').src = img;
+            document.getElementById('storyViewerCaption').textContent = caption;
+            document.getElementById('storyModal').classList.add('show');
+
+            const bar = document.getElementById('storyProgressBar');
+            bar.style.width = '0%';
+            let width = 0;
+            clearInterval(storyTimer);
+            storyTimer = setInterval(() => {
+                width += 2;
+                bar.style.width = width + '%';
+                if (width >= 100) closeStoryModal();
+            }, 90);
+        }
+
+        function closeStoryModal() {
+            clearInterval(storyTimer);
+            document.getElementById('storyModal').classList.remove('show');
+        }
+
+        /* ---------- POST CARD BUILDER & FEED ---------- */
+        function formatCaption(text) {
+            return (text || '').replace(/#(\w+)/g, '<span class="hashtag" onclick="executeSearchView(\'$1\')">#$1</span>');
+        }
+
+        function buildPostCardHTML(p) {
+            const author = appState.users[p.authorId] || appState.users[currentUserId];
+            return `
+                <article class="c-card p-3 p-sm-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center gap-2 clickable-user" onclick="openProfile('${author.id}')">
+                            <img src="${author.avatar}" class="avatar-sm" alt="${author.fullName}">
+                            <div>
+                                <div class="fw-bold small d-flex align-items-center">
+                                    ${author.fullName}
+                                    ${author.verified ? '<i class="fa-solid fa-circle-check verified-badge"></i>' : ''}
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">@${author.username} · ${p.time}</div>
+                            </div>
+                        </div>
+                        <button class="nav-icon-btn" style="width: 34px; height: 34px;" onclick="showToast('Post link copied to clipboard!')"><i class="fa-solid fa-ellipsis"></i></button>
+                    </div>
+
+                    <p class="mb-3" style="font-size: 0.95rem; line-height: 1.5;">${formatCaption(p.caption)}</p>
+                    ${p.image ? `<img src="${p.image}" class="post-image mb-3" alt="Post media">` : ''}
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--border-color) !important;">
+                        <div class="d-flex gap-1 gap-sm-2">
+                            <button class="post-action-btn ${p.liked ? 'liked' : ''}" onclick="toggleLike(${p.id})">
+                                <i class="${p.liked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                                <span>${p.likes}</span>
+                            </button>
+                            <button class="post-action-btn" onclick="toggleComments(${p.id})">
+                                <i class="fa-regular fa-comment"></i>
+                                <span>${p.comments.length}</span>
+                            </button>
+                            <button class="post-action-btn" onclick="showToast('Post link copied!')">
+                                <i class="fa-regular fa-share-from-square"></i>
+                                <span class="d-none d-sm-inline">Share</span>
+                            </button>
+                        </div>
+                        <button class="post-action-btn ${p.saved ? 'saved' : ''}" onclick="toggleSave(${p.id})">
+                            <i class="${p.saved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
+                        </button>
+                    </div>
+
+                    <div id="comments-${p.id}" class="mt-3 pt-3 border-top d-none" style="border-color: var(--border-color) !important;">
+                        <div class="d-flex flex-column gap-2 mb-3">
+                            ${p.comments.length ? p.comments.map(c => {
+                                const cUser = appState.users[c.authorId] || appState.users[currentUserId];
+                                return `
+                                    <div class="d-flex align-items-center gap-2 p-2 px-3 rounded-3 small" style="background: var(--bg-subtle);">
+                                        <img src="${cUser.avatar}" class="avatar-xs clickable-user" alt="${cUser.fullName}" onclick="openProfile('${cUser.id}')">
+                                        <div>
+                                            <strong class="me-1 clickable-user" onclick="openProfile('${cUser.id}')">${cUser.fullName}:</strong>
+                                            <span>${c.text}</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('') : '<div class="small" style="color: var(--text-muted);">No comments yet. Be the first!</div>'}
+                        </div>
+                        <form class="d-flex gap-2" onsubmit="addComment(event, ${p.id})">
+                            <input type="text" class="c-input flex-grow-1 py-2 form-control-sm" placeholder="Add a comment..." required>
+                            <button type="submit" class="btn-follow px-3">Post</button>
+                        </form>
+                    </div>
+                </article>
+            `;
+        }
+
+        function sortFeed(type, btn) {
+            currentSort = type;
+            document.querySelectorAll('.sort-pill').forEach(p => {
+                if (p.parentElement === btn.parentElement) p.classList.remove('active');
+            });
+            btn.classList.add('active');
+            renderFeed();
+        }
+
+        function renderFeed() {
+            let list = [...appState.posts];
+            if (currentSort === 'popular') list.sort((a, b) => b.likes - a.likes);
+            else if (currentSort === 'following') {
+                list = list.filter(p => p.authorId === currentUserId || appState.users[p.authorId]?.isFollowing);
+            } else {
+                list.sort((a, b) => b.timestamp - a.timestamp);
+            }
+
+            document.getElementById('feedCountLabel').textContent = `${list.length} post${list.length !== 1 ? 's' : ''}`;
+            const container = document.getElementById('postsFeed');
+            container.innerHTML = list.length
+                ? list.map(p => buildPostCardHTML(p)).join('')
+                : `<div class="c-card p-5 text-center" style="color: var(--text-muted);">No posts to show right now.</div>`;
+        }
+
+        function toggleLike(id) {
+            const p = appState.posts.find(item => item.id === id);
+            if (!p) return;
+            p.liked = !p.liked;
+            p.likes += p.liked ? 1 : -1;
+            saveState();
+            syncAllUI();
+        }
+
+        function toggleSave(id) {
+            const p = appState.posts.find(item => item.id === id);
+            if (!p) return;
+            p.saved = !p.saved;
+            saveState();
+            syncAllUI();
+            showToast(p.saved ? 'Saved to bookmarks 🔖' : 'Removed from bookmarks');
+        }
+
+        function toggleComments(id) {
+            const box = document.getElementById('comments-' + id);
+            if (box) box.classList.toggle('d-none');
+        }
+
+        function addComment(e, id) {
+            e.preventDefault();
+            const input = e.target.querySelector('input');
+            const text = input.value.trim();
+            if (!text) return;
+            const p = appState.posts.find(item => item.id === id);
+            if (p) {
+                p.comments.push({ authorId: currentUserId, text });
+                saveState();
+                syncAllUI();
+                const box = document.getElementById('comments-' + id);
+                if (box) box.classList.remove('d-none');
+                showToast('Comment added!');
+            }
+        }
+
+        /* ---------- SIDEBAR & FOLLOW ---------- */
+        function renderSidebar() {
+            const trendingTags = [
+                { tag: '#Connectly', count: '48.2K posts' },
+                { tag: '#IncredibleIndia', count: '31.5K posts' },
+                { tag: '#TechIndia', count: '24.9K posts' },
+                { tag: '#Bengaluru', count: '19.1K posts' },
+                { tag: '#UIUX', count: '12.4K posts' }
+            ];
+            document.getElementById('trendingList').innerHTML = trendingTags.map(t => `
+                <div class="d-flex justify-content-between align-items-center p-2 rounded-3" style="cursor:pointer;" onclick="executeSearchView('${t.tag.replace('#','')}')">
+                    <div>
+                        <div class="fw-semibold small" style="color: var(--secondary-blue);">${t.tag}</div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted);">${t.count}</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right small" style="color: var(--text-muted);"></i>
+                </div>
+            `).join('');
+
+            const suggested = Object.values(appState.users).filter(u => u.id !== currentUserId).slice(0, 4);
+            document.getElementById('suggestedUsersList').innerHTML = suggested.map(u => `
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2 overflow-hidden clickable-user" onclick="openProfile('${u.id}')">
+                        <img src="${u.avatar}" class="avatar-sm" alt="${u.fullName}">
+                        <div class="overflow-hidden">
+                            <div class="fw-bold small text-truncate">${u.fullName} ${u.verified ? '<i class="fa-solid fa-circle-check verified-badge"></i>' : ''}</div>
+                            <div class="text-truncate" style="font-size: 0.75rem; color: var(--text-muted);">@${u.username}</div>
+                        </div>
+                    </div>
+                    <button class="btn-follow ${u.isFollowing ? 'following' : ''}" onclick="toggleFollow('${u.id}')">${u.isFollowing ? 'Following' : 'Follow'}</button>
+                </div>
+            `).join('');
+
+            const topPosts = [...appState.posts].sort((a, b) => b.likes - a.likes).slice(0, 2);
+            document.getElementById('popularPostsMini').innerHTML = topPosts.map(p => {
+                const a = appState.users[p.authorId];
+                return `
+                    <div class="d-flex gap-2 align-items-center clickable-user" onclick="openProfile('${a.id}')">
+                        <img src="${p.image || a.avatar}" class="rounded-3 object-fit-cover" style="width: 52px; height: 52px;" alt="Post">
+                        <div class="overflow-hidden">
+                            <div class="small fw-semibold text-truncate">${a.fullName}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);"><i class="fa-solid fa-heart me-1" style="color: var(--accent-red);"></i>${p.likes} likes</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleFollow(userId) {
+            const u = appState.users[userId];
+            if (!u || userId === currentUserId) return;
+            u.isFollowing = !u.isFollowing;
+            u.followers += u.isFollowing ? 1 : -1;
+            saveState();
+            syncAllUI();
+            showToast(u.isFollowing ? `Following ${u.fullName}` : `Unfollowed ${u.fullName}`);
+        }
+
+        /* ---------- EXPLORE ---------- */
+        function renderExplorePeople(query = '') {
+            const q = query.trim().toLowerCase();
+            const list = Object.values(appState.users).filter(u =>
+                !q || u.fullName.toLowerCase().includes(q) || u.username.toLowerCase().includes(q) || u.location.toLowerCase().includes(q)
+            );
+            const grid = document.getElementById('explorePeopleGrid');
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-12 small text-center py-3" style="color: var(--text-muted);">No profiles match "${query}".</div>`;
+                return;
+            }
+            grid.innerHTML = list.map(u => `
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <div class="c-card p-3 h-100 d-flex align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-2 overflow-hidden clickable-user" onclick="openProfile('${u.id}')">
+                            <img src="${u.avatar}" class="avatar-md" alt="${u.fullName}">
+                            <div class="overflow-hidden">
+                                <div class="fw-bold small text-truncate">${u.fullName} ${u.verified ? '<i class="fa-solid fa-circle-check verified-badge"></i>' : ''}</div>
+                                <div class="small text-truncate" style="color: var(--text-muted); font-size: 0.75rem;">@${u.username}</div>
+                                <div class="small text-truncate" style="color: var(--text-muted); font-size: 0.72rem;"><i class="fa-solid fa-location-dot me-1"></i>${u.location}</div>
+                            </div>
+                        </div>
+                        ${u.id !== currentUserId
+                            ? `<button class="btn-follow ${u.isFollowing ? 'following' : ''}" onclick="toggleFollow('${u.id}')">${u.isFollowing ? 'Following' : 'Follow'}</button>`
+                            : `<span class="badge rounded-pill" style="background: rgba(22,163,74,0.12); color: var(--primary-green);">You</span>`
+                        }
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderExploreGrid() {
+            const mediaPosts = appState.posts.filter(p => p.image);
+            document.getElementById('exploreGrid').innerHTML = mediaPosts.map(p => `
+                <div class="col-6 col-md-4">
+                    <div class="explore-tile" onclick="openProfile('${p.authorId}')">
+                        <img src="${p.image}" alt="Explore">
+                        <div class="explore-overlay">
+                            <span><i class="fa-solid fa-heart me-1"></i>${p.likes}</span>
+                            <span class="small">@${appState.users[p.authorId].username}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* ---------- MESSAGES ---------- */
+        function renderMessagesList() {
+            const list = ['aarav', 'priya', 'ananya'].map(id => appState.users[id]).filter(Boolean);
+            document.getElementById('convoList').innerHTML = list.map((u, idx) => `
+                <div class="convo-item ${idx === 0 ? 'active' : ''} d-flex align-items-center gap-2" onclick="selectChat('${u.fullName}', this)">
+                    <img src="${u.avatar}" class="avatar-sm" alt="${u.fullName}">
+                    <div class="flex-grow-1 overflow-hidden">
+                        <div class="d-flex justify-content-between">
+                            <strong class="small">${u.fullName}</strong>
+                            <small style="color: var(--text-muted); font-size: 0.7rem;">${idx === 0 ? '2m' : idx === 1 ? '1h' : '3h'}</small>
+                        </div>
+                        <div class="small text-truncate" style="color: var(--text-muted);">@${u.username}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectChat(name, el) {
+            document.querySelectorAll('.convo-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('activeChatName').textContent = name;
+        }
+
+        function sendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            const chat = document.getElementById('chatMessages');
+            chat.innerHTML += `<div class="d-flex justify-content-end"><div class="chat-bubble outgoing">${text}</div></div>`;
+            input.value = '';
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        /* ---------- TOAST ---------- */
+        function showToast(msg) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        /* ---------- INIT ---------- */
+        window.onload = function () {
+            applyTheme(appState.theme || 'light');
+            syncAllUI();
+        };
+    </script>
+</body>
+</html>
