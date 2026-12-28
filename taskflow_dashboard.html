@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow – Plan. Collaborate. Achieve.</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #16A34A;
+      --primary-dark: #15803D;
+      --secondary: #2563EB;
+      --accent: #EF4444;
+      --warning: #F59E0B;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --surface-alt: #334155;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --border: #334155;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 1030;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+    }
+
+    .brand-name { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
+    .brand-tagline { font-size: 0.72rem; color: var(--text-muted); }
+
+    .nav-list {
+      padding: 16px 12px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-item-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 11px 14px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      font-size: 0.93rem;
+      margin-bottom: 4px;
+      transition: all 0.2s;
+      text-align: left;
+    }
+
+    .nav-item-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .nav-item-btn.active {
+      background: rgba(22, 163, 74, 0.12);
+      color: var(--primary);
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    .main-area {
+      flex: 1;
+      margin-left: 260px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 68px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+    }
+
+    .search-box {
+      position: relative;
+      max-width: 360px;
+      width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 14px 9px 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .content { padding: 24px; }
+
+    .card-tf {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+
+    .view-section { display: none; animation: fadeIn 0.25s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Kanban */
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(260px, 1fr));
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+
+    .kanban-col {
+      background: var(--surface-alt);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+    }
+
+    .kanban-col.drag-over {
+      outline: 2px dashed var(--secondary);
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .kanban-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: grab;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .task-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    .priority-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .prio-urgent { background: rgba(239, 68, 68, 0.15); color: #DC2626; }
+    .prio-high { background: rgba(245, 158, 11, 0.18); color: #D97706; }
+    .prio-medium { background: rgba(37, 99, 235, 0.15); color: #2563EB; }
+    .prio-low { background: rgba(22, 163, 74, 0.15); color: #16A34A; }
+
+    /* Calendar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+    .cal-day {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 92px;
+      padding: 8px;
+      font-size: 0.82rem;
+    }
+    .cal-event {
+      font-size: 0.72rem;
+      padding: 3px 6px;
+      border-radius: 6px;
+      margin-top: 4px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Chat */
+    .chat-box {
+      height: 360px;
+      overflow-y: auto;
+      padding: 14px;
+      background: var(--surface-alt);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .chat-msg {
+      margin-bottom: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .chat-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      max-width: 75%;
+    }
+    .chat-msg.me { flex-direction: row-reverse; }
+    .chat-msg.me .chat-bubble {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-tf-primary {
+      background: var(--primary);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 600;
+    }
+    .btn-tf-primary:hover { background: var(--primary-dark); color: #fff; }
+
+    .btn-tf-secondary {
+      background: var(--secondary);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 600;
+    }
+    .btn-tf-secondary:hover { opacity: 0.92; color: #fff; }
+
+    .modal-content {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .form-control, .form-select {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .form-control:focus, .form-select:focus {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    @media (max-width: 991.98px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <div>
+          <div class="brand-name">TaskFlow</div>
+          <div class="brand-tagline">Plan. Collaborate. Achieve.</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item-btn active" data-view="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</button>
+        <button class="nav-item-btn" data-view="kanban"><i class="fa-solid fa-table-columns"></i> Kanban Board</button>
+        <button class="nav-item-btn" data-view="projects"><i class="fa-solid fa-folder-open"></i> Projects</button>
+        <button class="nav-item-btn" data-view="calendar"><i class="fa-solid fa-calendar-days"></i> Calendar</button>
+        <button class="nav-item-btn" data-view="analytics"><i class="fa-solid fa-chart-line"></i> Analytics</button>
+        <button class="nav-item-btn" data-view="chat"><i class="fa-solid fa-comments"></i> Team Chat</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="avatar">AS</div>
+        <div class="overflow-hidden">
+          <div class="fw-bold small text-truncate">Aarav Sharma</div>
+          <div class="text-muted" style="font-size:0.72rem;">Project Owner</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-3 flex-grow-1">
+          <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('open')">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="globalSearch" placeholder="Search tasks or projects..." oninput="renderAll()" />
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-tf-primary d-none d-md-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#newTaskModal">
+            <i class="fa-solid fa-plus"></i> Task
+          </button>
+          <button class="btn btn-sm btn-tf-secondary d-none d-md-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#newProjectModal">
+            <i class="fa-solid fa-folder-plus"></i> Project
+          </button>
+          <button class="btn btn-sm btn-outline-secondary position-relative" onclick="alert('3 unread notifications: Task assigned, new comment, and deadline reminder.')">
+            <i class="fa-regular fa-bell"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.65rem;">3</span>
+          </button>
+          <button class="btn btn-sm btn-outline-secondary" id="themeToggle" title="Toggle Dark Mode">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- DASHBOARD VIEW -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+              <h3 class="fw-bold mb-1">Welcome back, Aarav 👋</h3>
+              <p class="text-muted mb-0">Here is what's happening across your TaskFlow workspace today.</p>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-tf-primary btn-sm" data-bs-toggle="modal" data-bs-target="#newTaskModal"><i class="fa-solid fa-plus me-1"></i> Quick Task</button>
+              <button class="btn btn-tf-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#newProjectModal"><i class="fa-solid fa-folder-plus me-1"></i> New Project</button>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4" id="dashboardStats"></div>
+
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="card-tf h-100">
+                <h6 class="fw-bold mb-3">Project Progress Overview</h6>
+                <canvas id="dashProgressChart" height="120"></canvas>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="card-tf h-100">
+                <h6 class="fw-bold mb-3">Recent Activity</h6>
+                <ul class="list-unstyled mb-0" id="recentActivity"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KANBAN VIEW -->
+        <section id="view-kanban" class="view-section">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+              <h3 class="fw-bold mb-1">Kanban Project Board</h3>
+              <p class="text-muted mb-0">Drag and drop tasks between columns to update their status.</p>
+            </div>
+            <button class="btn btn-tf-primary btn-sm" data-bs-toggle="modal" data-bs-target="#newTaskModal"><i class="fa-solid fa-plus me-1"></i> Add Task</button>
+          </div>
+          <div class="kanban-board" id="kanbanBoard"></div>
+        </section>
+
+        <!-- PROJECTS VIEW -->
+        <section id="view-projects" class="view-section">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h3 class="fw-bold mb-1">Projects</h3>
+              <p class="text-muted mb-0">Track progress, ownership, and deadlines.</p>
+            </div>
+            <button class="btn btn-tf-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#newProjectModal"><i class="fa-solid fa-folder-plus me-1"></i> Create Project</button>
+          </div>
+          <div class="row g-4" id="projectsGrid"></div>
+        </section>
+
+        <!-- CALENDAR VIEW -->
+        <section id="view-calendar" class="view-section">
+          <div class="mb-4">
+            <h3 class="fw-bold mb-1">Calendar & Deadlines</h3>
+            <p class="text-muted mb-0">December 2026 schedule and upcoming milestones.</p>
+          </div>
+          <div class="card-tf">
+            <div class="cal-grid text-center fw-bold text-muted mb-2 small">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div class="cal-grid" id="calendarGrid"></div>
+          </div>
+        </section>
+
+        <!-- ANALYTICS VIEW -->
+        <section id="view-analytics" class="view-section">
+          <div class="mb-4">
+            <h3 class="fw-bold mb-1">Productivity Analytics</h3>
+            <p class="text-muted mb-0">Real-time breakdown of tasks, priorities, and completion trends.</p>
+          </div>
+          <div class="row g-4">
+            <div class="col-md-6">
+              <div class="card-tf">
+                <h6 class="fw-bold mb-3">Tasks by Priority</h6>
+                <canvas id="priorityChart" height="220"></canvas>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card-tf">
+                <h6 class="fw-bold mb-3">Tasks by Status</h6>
+                <canvas id="statusChart" height="220"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TEAM CHAT VIEW -->
+        <section id="view-chat" class="view-section">
+          <div class="mb-3">
+            <h3 class="fw-bold mb-1">Team Chat</h3>
+            <p class="text-muted mb-0">Collaborate in real time with your project members.</p>
+          </div>
+          <div class="card-tf">
+            <div class="chat-box mb-3" id="chatBox"></div>
+            <form class="d-flex gap-2" onsubmit="sendChatMessage(event)">
+              <input type="text" class="form-control" id="chatInput" placeholder="Write a message to #general..." required />
+              <button class="btn btn-tf-primary px-4" type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- New Task Modal -->
+  <div class="modal fade" id="newTaskModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" onsubmit="createTask(event)">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold">Create New Task</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Task Title</label>
+            <input type="text" class="form-control" id="taskTitle" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            <textarea class="form-control" id="taskDesc" rows="2"></textarea>
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label fw-semibold">Project</label>
+              <select class="form-select" id="taskProject"></select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Priority</label>
+              <select class="form-select" id="taskPriority">
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+                <option value="Urgent">Urgent</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Column / Status</label>
+              <select class="form-select" id="taskStatus">
+                <option value="Backlog">Backlog</option>
+                <option value="To Do" selected>To Do</option>
+                <option value="In Progress">In Progress</option>
+                <option value="In Review">In Review</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Due Date</label>
+              <input type="date" class="form-control" id="taskDue" value="2026-12-30" required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-tf-primary">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Project Modal -->
+  <div class="modal fade" id="newProjectModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" onsubmit="createProject(event)">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold">Create New Project</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Project Name</label>
+            <input type="text" class="form-control" id="projName" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            <textarea class="form-control" id="projDesc" rows="2"></textarea>
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label fw-semibold">Status</label>
+              <select class="form-select" id="projStatus">
+                <option>Planning</option>
+                <option selected>Active</option>
+                <option>On Hold</option>
+                <option>Completed</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Due Date</label>
+              <input type="date" class="form-control" id="projDue" value="2027-01-15" required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-tf-secondary">Create Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Task Detail Modal -->
+  <div class="modal fade" id="taskDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold" id="detailTitle">Task Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted" id="detailDesc"></p>
+          <div class="d-flex flex-wrap gap-2 mb-3" id="detailMeta"></div>
+          <hr />
+          <h6 class="fw-bold mb-2">Comments</h6>
+          <div id="detailComments" class="mb-3"></div>
+          <form class="d-flex gap-2" onsubmit="addComment(event)">
+            <input type="text" class="form-control" id="commentInput" placeholder="Add a comment... (@mention supported)" required />
+            <button type="submit" class="btn btn-tf-primary">Post</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const columns = ["Backlog", "To Do", "In Progress", "In Review", "Completed"];
+
+    let projects = [
+      { id: 1, name: "Website Redesign", desc: "Modern responsive marketing & docs portal.", status: "Active", due: "2026-12-31", progress: 72, color: "#16A34A" },
+      { id: 2, name: "Mobile App v2.0", desc: "Push notifications and offline board sync.", status: "Active", due: "2027-01-12", progress: 48, color: "#2563EB" },
+      { id: 3, name: "Q1 Marketing Launch", desc: "Campaign visuals, social calendar, and analytics.", status: "Planning", due: "2027-01-25", progress: 25, color: "#EF4444" }
+    ];
+
+    let tasks = [
+      { id: 101, title: "Design Kanban Drag-and-Drop", desc: "Smooth HTML5 drag & drop cards with database sync.", project: "Website Redesign", priority: "High", status: "In Progress", due: "2026-12-28", assignee: "AS", comments: [{ user: "Aarav", text: "Initial prototype looks super clean!" }] },
+      { id: 102, title: "Configure Django Channels & Redis", desc: "Set up WebSocket consumers for real-time board updates.", project: "Mobile App v2.0", priority: "Urgent", status: "To Do", due: "2026-12-27", assignee: "PK", comments: [] },
+      { id: 103, title: "Build User Auth & Verification", desc: "Email verification, reset password, and secure hashing.", project: "Website Redesign", priority: "Medium", status: "Completed", due: "2026-12-22", assignee: "NK", comments: [{ user: "Neha", text: "All unit tests passed." }] },
+      { id: 104, title: "Create Chart.js Analytics Widgets", desc: "Pie and bar charts connected to real DB queries.", project: "Q1 Marketing Launch", priority: "Low", status: "In Review", due: "2026-12-29", assignee: "AS", comments: [] },
+      { id: 105, title: "Draft API Documentation", desc: "Document DRF endpoints for tasks, teams, and projects.", project: "Mobile App v2.0", priority: "Medium", status: "Backlog", due: "2027-01-05", assignee: "RK", comments: [] }
+    ];
+
+    let chatMessages = [
+      { user: "Neha Kapoor", initials: "NK", text: "Welcome to the TaskFlow workspace! Kanban updates are ready to review.", time: "10:12 AM", me: false },
+      { user: "Aarav Sharma", initials: "AS", text: "Awesome! I'll finalize the Chart.js analytics tab next.", time: "10:15 AM", me: true }
+    ];
+
+    let activities = [
+      "Neha moved <strong>Build User Auth</strong> to Completed",
+      "Aarav commented on <strong>Design Kanban Drag-and-Drop</strong>",
+      "New project <strong>Q1 Marketing Launch</strong> created"
+    ];
+
+    let activeTaskId = null;
+    let charts = {};
+
+    // Navigation
+    document.querySelectorAll('.nav-item-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-' + btn.dataset.view).classList.add('active');
+        document.getElementById('sidebar').classList.remove('open');
+        if (btn.dataset.view === 'analytics' || btn.dataset.view === 'dashboard') {
+          setTimeout(renderCharts, 80);
+        }
+      });
+    });
+
+    // Dark Mode
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeToggle').innerHTML = next === 'dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+      renderCharts();
+    });
+
+    function getQuery() {
+      return document.getElementById('globalSearch').value.trim().toLowerCase();
+    }
+
+    function prioClass(p) {
+      return 'priority-badge prio-' + p.toLowerCase();
+    }
+
+    function renderAll() {
+      const q = getQuery();
+      const filteredTasks = tasks.filter(t => t.title.toLowerCase().includes(q) || t.project.toLowerCase().includes(q));
+      const filteredProjects = projects.filter(p => p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+
+      // Project dropdown in modal
+      document.getElementById('taskProject').innerHTML = projects.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+
+      // Dashboard stats
+      const completedCount = tasks.filter(t => t.status === 'Completed').length;
+      const urgentCount = tasks.filter(t => t.priority === 'Urgent').length;
+      const activeProjCount = projects.filter(p => p.status === 'Active').length;
+      document.getElementById('dashboardStats').innerHTML = [
+        { label: "Total Projects", val: projects.length, icon: "fa-folder", bg: "rgba(37,99,235,0.12)", color: "#2563EB" },
+        { label: "Active Projects", val: activeProjCount, icon: "fa-bolt", bg: "rgba(22,163,74,0.12)", color: "#16A34A" },
+        { label: "Completed Tasks", val: completedCount, icon: "fa-circle-check", bg: "rgba(22,163,74,0.12)", color: "#16A34A" },
+        { label: "Urgent Tasks", val: urgentCount, icon: "fa-triangle-exclamation", bg: "rgba(239,68,68,0.12)", color: "#EF4444" }
+      ].map(s => `
+        <div class="col-6 col-xl-3">
+          <div class="card-tf stat-card d-flex align-items-center justify-content-between">
+            <div>
+              <div class="text-muted small fw-semibold">${s.label}</div>
+              <div class="fs-3 fw-bold mt-1">${s.val}</div>
+            </div>
+            <div class="stat-icon" style="background:${s.bg};color:${s.color};"><i class="fa-solid ${s.icon}"></i></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Recent Activity
+      document.getElementById('recentActivity').innerHTML = activities.slice(0, 6).map(a => `
+        <li class="d-flex gap-2 align-items-start mb-3 small">
+          <i class="fa-solid fa-circle-dot text-success mt-1"></i>
+          <div>${a}</div>
+        </li>
+      `).join('');
+
+      // Kanban Board
+      document.getElementById('kanbanBoard').innerHTML = columns.map(col => {
+        const colTasks = filteredTasks.filter(t => t.status === col);
+        return `
+          <div class="kanban-col" data-col="${col}" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropTask(event, '${col}')">
+            <div class="kanban-col-header">
+              <span>${col}</span>
+              <span class="badge rounded-pill bg-secondary">${colTasks.length}</span>
+            </div>
+            <div class="flex-grow-1">
+              ${colTasks.map(t => `
+                <div class="task-card" draggable="true" ondragstart="dragTask(event, ${t.id})" onclick="openTaskDetail(${t.id})">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="${prioClass(t.priority)}">${t.priority}</span>
+                    <small class="text-muted">${t.due}</small>
+                  </div>
+                  <div class="fw-bold mb-1">${t.title}</div>
+                  <div class="text-muted small mb-2">${t.project}</div>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="small text-muted"><i class="fa-regular fa-comment me-1"></i>${t.comments.length}</span>
+                    <div class="avatar" style="width:28px;height:28px;font-size:0.7rem;">${t.assignee}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Projects Grid
+      document.getElementById('projectsGrid').innerHTML = filteredProjects.map(p => `
+        <div class="col-md-6 col-xl-4">
+          <div class="card-tf h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge" style="background:${p.color};">${p.status}</span>
+              <small class="text-muted">Due ${p.due}</small>
+            </div>
+            <h5 class="fw-bold mb-1">${p.name}</h5>
+            <p class="text-muted small mb-3">${p.desc}</p>
+            <div class="d-flex justify-content-between small fw-semibold mb-1">
+              <span>Progress</span><span>${p.progress}%</span>
+            </div>
+            <div class="progress" style="height:8px;">
+              <div class="progress-bar" style="width:${p.progress}%;background:${p.color};"></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Calendar Grid
+      const calEl = document.getElementById('calendarGrid');
+      let calHtml = '';
+      for (let d = 1; d <= 31; d++) {
+        const dayStr = `2026-12-${String(d).padStart(2, '0')}`;
+        const dayTasks = tasks.filter(t => t.due === dayStr);
+        calHtml += `
+          <div class="cal-day">
+            <div class="fw-semibold">${d}</div>
+            ${dayTasks.map(t => `<div class="cal-event" style="background:${t.priority === 'Urgent' ? '#EF4444' : '#2563EB'};cursor:pointer;" onclick="openTaskDetail(${t.id})">${t.title}</div>`).join('')}
+          </div>
+        `;
+      }
+      calEl.innerHTML = calHtml;
+
+      // Chat
+      document.getElementById('chatBox').innerHTML = chatMessages.map(m => `
+        <div class="chat-msg ${m.me ? 'me' : ''}">
+          <div class="avatar" style="width:32px;height:32px;font-size:0.75rem;">${m.initials}</div>
+          <div class="chat-bubble">
+            <div class="small fw-bold mb-1">${m.user} <span class="fw-normal opacity-75 ms-1">${m.time}</span></div>
+            <div class="small">${m.text}</div>
+          </div>
+        </div>
+      `).join('');
+
+      renderCharts();
+    }
+
+    function renderCharts() {
+      const textColor = document.documentElement.getAttribute('data-theme') === 'dark' ? '#CBD5E1' : '#475569';
+
+      Object.values(charts).forEach(c => c.destroy());
+      charts = {};
+
+      const dashCtx = document.getElementById('dashProgressChart');
+      if (dashCtx) {
+        charts.dash = new Chart(dashCtx, {
+          type: 'bar',
+          data: {
+            labels: projects.map(p => p.name),
+            datasets: [{ label: 'Completion %', data: projects.map(p => p.progress), backgroundColor: ['#16A34A', '#2563EB', '#EF4444'], borderRadius: 8 }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { color: textColor } },
+              x: { ticks: { color: textColor } }
+            }
+          }
+        });
+      }
+
+      const prioCtx = document.getElementById('priorityChart');
+      if (prioCtx) {
+        const counts = ['Low', 'Medium', 'High', 'Urgent'].map(p => tasks.filter(t => t.priority === p).length);
+        charts.prio = new Chart(prioCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Low', 'Medium', 'High', 'Urgent'],
+            datasets: [{ data: counts, backgroundColor: ['#16A34A', '#2563EB', '#F59E0B', '#EF4444'] }]
+          },
+          options: { plugins: { legend: { labels: { color: textColor } } } }
+        });
+      }
+
+      const statCtx = document.getElementById('statusChart');
+      if (statCtx) {
+        const counts = columns.map(c => tasks.filter(t => t.status === c).length);
+        charts.stat = new Chart(statCtx, {
+          type: 'bar',
+          data: {
+            labels: columns,
+            datasets: [{ label: 'Tasks', data: counts, backgroundColor: '#2563EB', borderRadius: 6 }]
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor } }, x: { ticks: { color: textColor } } }
+          }
+        });
+      }
+    }
+
+    // Drag and Drop
+    function dragTask(e, id) { e.dataTransfer.setData('text/plain', id); }
+    function allowDrop(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+    function leaveDrop(e) { e.currentTarget.classList.remove('drag-over'); }
+    function dropTask(e, col) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const id = Number(e.dataTransfer.getData('text/plain'));
+      const task = tasks.find(t => t.id === id);
+      if (task && task.status !== col) {
+        task.status = col;
+        activities.unshift(`Aarav moved <strong>${task.title}</strong> to ${col}`);
+        renderAll();
+      }
+    }
+
+    // Create Task
+    function createTask(e) {
+      e.preventDefault();
+      const t = {
+        id: Date.now(),
+        title: document.getElementById('taskTitle').value,
+        desc: document.getElementById('taskDesc').value || 'No description provided.',
+        project: document.getElementById('taskProject').value,
+        priority: document.getElementById('taskPriority').value,
+        status: document.getElementById('taskStatus').value,
+        due: document.getElementById('taskDue').value,
+        assignee: 'AS',
+        comments: []
+      };
+      tasks.unshift(t);
+      activities.unshift(`Aarav created task <strong>${t.title}</strong>`);
+      bootstrap.Modal.getInstance(document.getElementById('newTaskModal')).hide();
+      e.target.reset();
+      renderAll();
+    }
+
+    // Create Project
+    function createProject(e) {
+      e.preventDefault();
+      const p = {
+        id: Date.now(),
+        name: document.getElementById('projName').value,
+        desc: document.getElementById('projDesc').value || 'New workspace project.',
+        status: document.getElementById('projStatus').value,
+        due: document.getElementById('projDue').value,
+        progress: 0,
+        color: '#2563EB'
+      };
+      projects.push(p);
+      activities.unshift(`Aarav created project <strong>${p.name}</strong>`);
+      bootstrap.Modal.getInstance(document.getElementById('newProjectModal')).hide();
+      e.target.reset();
+      renderAll();
+    }
+
+    // Task Detail Modal
+    function openTaskDetail(id) {
+      activeTaskId = id;
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('detailTitle').textContent = t.title;
+      document.getElementById('detailDesc').textContent = t.desc;
+      document.getElementById('detailMeta').innerHTML = `
+        <span class="${prioClass(t.priority)}">${t.priority}</span>
+        <span class="badge bg-primary">${t.status}</span>
+        <span class="badge bg-secondary">${t.project}</span>
+        <span class="badge bg-dark">Due ${t.due}</span>
+      `;
+      renderComments(t);
+      new bootstrap.Modal(document.getElementById('taskDetailModal')).show();
+    }
+
+    function renderComments(t) {
+      document.getElementById('detailComments').innerHTML = t.comments.length
+        ? t.comments.map(c => `<div class="p-2 mb-2 rounded" style="background:var(--surface-alt);"><strong>${c.user}:</strong> ${c.text}</div>`).join('')
+        : '<div class="text-muted small">No comments yet.</div>';
+    }
+
+    function addComment(e) {
+      e.preventDefault();
+      const t = tasks.find(x => x.id === activeTaskId);
+      if (!t) return;
+      const txt = document.getElementById('commentInput').value;
+      t.comments.push({ user: 'Aarav', text: txt });
+      document.getElementById('commentInput').value = '';
+      renderComments(t);
+      renderAll();
+    }
+
+    // Chat
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      chatMessages.push({
+        user: 'Aarav Sharma',
+        initials: 'AS',
+        text: input.value,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        me: true
+      });
+      input.value = '';
+      renderAll();
+      const box = document.getElementById('chatBox');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
