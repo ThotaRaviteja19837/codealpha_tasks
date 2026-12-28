@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopZee – Your Smart Shopping Destination</title>
+  <!-- Google Fonts: Poppins & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brandRed: '#E53935',
+            brandRedDark: '#C62828',
+            brandYellow: '#FFC107',
+            brandYellowDark: '#FFA000',
+            brandDark: '#222222',
+            brandLight: '#F8F8F8',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Poppins', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    .dark ::-webkit-scrollbar-track { background: #1f2937; }
+    ::-webkit-scrollbar-thumb { background: #E53935; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C62828; }
+
+    /* Hide scrollbar for category strip */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Cart Badge Bounce Animation */
+    @keyframes popBadge {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.4); }
+      100% { transform: scale(1); }
+    }
+    .badge-pop { animation: popBadge 0.35s ease; }
+
+    /* Subtle hover lift on product cards */
+    .product-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.15); }
+    .product-card img { transition: transform 0.4s ease; }
+    .product-card:hover img { transform: scale(1.05); }
+
+    /* Slide-over drawer transitions */
+    .drawer-overlay { transition: opacity 0.3s ease; }
+    .drawer-panel { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    /* Toast animation */
+    @keyframes slideInRight {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-enter { animation: slideInRight 0.3s ease forwards; }
+
+    /* Success checkmark bounce */
+    @keyframes scaleBounce {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .success-pop { animation: scaleBounce 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+    /* Floating chatbot pulse */
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.5); }
+      50% { box-shadow: 0 0 0 12px rgba(229, 57, 53, 0); }
+    }
+    .chat-pulse { animation: softPulse 2.5s infinite; }
+  </style>
+</head>
+<body class="bg-brandLight text-brandDark dark:bg-gray-950 dark:text-gray-100 font-sans antialiased overflow-x-hidden">
+
+  <!-- 1. Promotional Announcement Bar -->
+  <div class="bg-brandDark text-white text-xs sm:text-sm py-2 px-4 text-center font-medium flex items-center justify-center gap-2 flex-wrap">
+    <span class="bg-brandYellow text-brandDark font-bold px-2 py-0.5 rounded-full text-[11px] uppercase tracking-wide">Hot Offer</span>
+    <span>Free Delivery on orders above <strong>₹499</strong> | Use code <button onclick="copyCoupon()" class="underline font-bold text-brandYellow hover:text-yellow-300 cursor-pointer">SHOPZEE10</button> for 10% OFF!</span>
+  </div>
+
+  <!-- 2. Sticky Main Header -->
+  <header class="sticky top-0 z-40 bg-brandRed text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3 flex-wrap lg:flex-nowrap">
+      <!-- Logo & Brand -->
+      <a href="#" onclick="filterByCategory('All'); return false;" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-10 h-10 bg-brandYellow text-brandRed rounded-xl flex items-center justify-center shadow-md font-display font-extrabold text-xl">
+          <i class="fa-solid fa-bag-shopping"></i>
+        </div>
+        <div>
+          <div class="font-display font-extrabold text-xl sm:text-2xl leading-none tracking-tight">Shop<span class="text-brandYellow">Zee</span></div>
+          <div class="text-[10px] text-red-100 tracking-wide font-medium hidden sm:block">Your Smart Shopping Destination</div>
+        </div>
+      </a>
+
+      <!-- Live Search Bar with Suggestions -->
+      <div class="relative flex-1 min-w-[220px] max-w-2xl order-3 lg:order-2 w-full lg:w-auto">
+        <div class="flex bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-md ring-2 ring-transparent focus-within:ring-brandYellow">
+          <select id="searchCategory" onchange="handleSearch()" class="hidden sm:block bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 text-xs font-medium px-3 py-2.5 border-r border-gray-200 dark:border-gray-600 outline-none cursor-pointer">
+            <option value="All">All Categories</option>
+          </select>
+          <input id="searchInput" type="text" oninput="handleSearch()" onfocus="showSearchSuggestions()" placeholder="Search smartphones, laptops, shoes, watches, books..." class="w-full px-4 py-2.5 text-sm text-gray-800 dark:text-white bg-transparent outline-none" autocomplete="off" />
+          <button onclick="handleSearch()" class="bg-brandYellow hover:bg-brandYellowDark text-brandDark px-5 font-bold transition-colors flex items-center justify-center">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </div>
+        <!-- Search Suggestions Dropdown -->
+        <div id="searchSuggestions" class="hidden absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden z-50 max-h-80 overflow-y-auto"></div>
+      </div>
+
+      <!-- Right Actions: My Orders, Dark Mode, Sign In / User Dropdown, Wishlist, Cart -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 order-2 lg:order-3 shrink-0">
+        <!-- My Orders Button -->
+        <button onclick="openOrdersModal()" class="relative flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-red-700/60 hover:bg-red-700 text-xs font-semibold transition-colors" title="My Orders">
+          <i class="fa-solid fa-box-open"></i>
+          <span class="hidden sm:inline">My Orders</span>
+          <span id="ordersBadge" class="bg-white text-brandRed text-[10px] font-extrabold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shadow">0</span>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button onclick="toggleDarkMode()" title="Toggle Dark Mode" class="w-9 h-9 rounded-xl bg-red-700/60 hover:bg-red-700 flex items-center justify-center transition-colors">
+          <i id="darkModeIcon" class="fa-solid fa-moon text-sm"></i>
+        </button>
+
+        <!-- Auth Container (Sign In button OR User Dropdown) -->
+        <div id="authHeaderContainer" class="relative"></div>
+
+        <!-- Wishlist Button -->
+        <button onclick="toggleDrawer('wishlistDrawer', true)" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-red-700/60 hover:bg-red-700 flex items-center justify-center transition-colors" title="Wishlist">
+          <i class="fa-regular fa-heart text-base"></i>
+          <span id="wishlistBadge" class="absolute -top-1.5 -right-1.5 bg-brandYellow text-brandDark text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+        </button>
+
+        <!-- Cart Button -->
+        <button onclick="toggleDrawer('cartDrawer', true)" class="relative flex items-center gap-2 px-3 py-2 rounded-xl bg-brandYellow hover:bg-brandYellowDark text-brandDark font-bold text-sm shadow transition-colors">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="hidden sm:inline">Cart</span>
+          <span id="cartBadge" class="bg-brandRed text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. Responsive Category Bar (All 12 Categories) -->
+    <nav class="bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 border-b border-gray-200 dark:border-gray-800 shadow-sm">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2" id="categoryBar"></div>
+    </nav>
+  </header>
+
+  <!-- Main Customer Storefront Content -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 space-y-10 min-h-[70vh]">
+
+    <!-- 4. Promotional Hero Banner -->
+    <div class="relative rounded-2xl overflow-hidden shadow-xl bg-gradient-to-r from-brandRed via-red-600 to-orange-500 text-white">
+      <div class="grid grid-cols-1 md:grid-cols-12 items-center min-h-[300px] sm:min-h-[340px]">
+        <div class="md:col-span-7 p-6 sm:p-10 space-y-4 z-10">
+          <span class="inline-flex items-center gap-1.5 bg-brandYellow text-brandDark text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow">
+            <i class="fa-solid fa-bolt"></i> Mega Festival Sale Live Now
+          </span>
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl leading-tight">
+            Upgrade Your World.<br />
+            Save Up To <span class="text-brandYellow">60% Off</span>
+          </h1>
+          <p class="text-red-100 text-sm sm:text-base max-w-lg">
+            Explore 36+ curated products across 12 categories with instant UPI/QR checkout, Cash on Delivery & live order tracking.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#productsSection" class="bg-brandYellow hover:bg-brandYellowDark text-brandDark font-bold px-6 py-3 rounded-xl shadow-lg transition-transform hover:-translate-y-0.5 flex items-center gap-2 text-sm">
+              Shop Now <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            <button onclick="copyCoupon()" class="bg-white/15 hover:bg-white/25 backdrop-blur border border-white/30 text-white font-semibold px-5 py-3 rounded-xl text-sm transition-colors flex items-center gap-2">
+              <i class="fa-solid fa-ticket"></i> Code: SHOPZEE10
+            </button>
+          </div>
+        </div>
+        <div class="hidden md:flex md:col-span-5 h-full items-center justify-center p-6 relative">
+          <div class="absolute w-64 h-64 bg-brandYellow/20 rounded-full blur-3xl"></div>
+          <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/600x400/E53935/FFFFFF?text=ShopZee+Sale'" alt="ShopZee Mega Sale" class="relative rounded-2xl shadow-2xl border-4 border-white/20 object-cover h-64 w-full max-w-sm" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Trust Badges Strip -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-red-100 dark:bg-red-900/40 text-brandRed flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-truck-fast"></i></div>
+        <div>
+          <div class="font-bold text-xs sm:text-sm">Free Delivery</div>
+          <div class="text-[11px] text-gray-500 dark:text-gray-400">On orders above ₹499</div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-yellow-100 dark:bg-yellow-900/40 text-amber-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-qrcode"></i></div>
+        <div>
+          <div class="font-bold text-xs sm:text-sm">Instant UPI / QR</div>
+          <div class="text-[11px] text-gray-500 dark:text-gray-400">Fast & secure checkout</div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/40 text-green-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-rotate-left"></i></div>
+        <div>
+          <div class="font-bold text-xs sm:text-sm">7-Day Returns</div>
+          <div class="text-[11px] text-gray-500 dark:text-gray-400">Hassle-free replacement</div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-headset"></i></div>
+        <div>
+          <div class="font-bold text-xs sm:text-sm">24/7 AI Support</div>
+          <div class="text-[11px] text-gray-500 dark:text-gray-400">Instant ShopZee AI help</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Flash Deals Banner with Live Countdown Timer -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 sm:p-6 shadow-md border border-gray-100 dark:border-gray-800">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-gray-100 dark:border-gray-800">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-brandRed text-brandYellow flex items-center justify-center text-xl shadow">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <div>
+            <h2 class="font-display font-bold text-xl sm:text-2xl flex items-center gap-2">
+              Flash Deals <span class="text-xs font-bold bg-red-100 text-brandRed px-2 py-0.5 rounded-full">LIMITED TIME</span>
+            </h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Grab huge discounts before the clock runs out!</p>
+          </div>
+        </div>
+        <!-- Live Countdown -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 mr-1">Ends in:</span>
+          <div class="bg-brandDark text-brandYellow font-display font-bold text-lg px-3 py-1.5 rounded-lg min-w-[48px] text-center" id="timer-h">05</div>
+          <span class="font-bold text-brandRed">:</span>
+          <div class="bg-brandDark text-brandYellow font-display font-bold text-lg px-3 py-1.5 rounded-lg min-w-[48px] text-center" id="timer-m">42</div>
+          <span class="font-bold text-brandRed">:</span>
+          <div class="bg-brandDark text-brandYellow font-display font-bold text-lg px-3 py-1.5 rounded-lg min-w-[48px] text-center" id="timer-s">19</div>
+        </div>
+      </div>
+      <div id="flashDealsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-5"></div>
+    </div>
+
+    <!-- 6. Main Product Listing & Filters -->
+    <div id="productsSection" class="space-y-5 scroll-mt-36">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-gray-900 p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">
+        <div>
+          <h2 class="font-display font-bold text-xl sm:text-2xl flex items-center gap-2">
+            <span id="currentCategoryTitle">All Products</span>
+            <span id="productCountBadge" class="text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2.5 py-1 rounded-full">36 items</span>
+          </h2>
+          <p class="text-xs text-gray-500 dark:text-gray-400">Handpicked best sellers & trending products across all 12 categories</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="sortSelect" onchange="renderProducts()" class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs sm:text-sm font-medium rounded-xl px-3 py-2 outline-none cursor-pointer">
+            <option value="featured">Sort: Featured</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="rating">Highest Rated</option>
+            <option value="discount">Biggest Discount</option>
+          </select>
+          <button onclick="resetFilters()" class="text-xs font-semibold text-brandRed hover:underline px-2 py-2">Reset</button>
+        </div>
+      </div>
+
+      <!-- Product Cards Grid -->
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </div>
+
+    <!-- Newsletter Section -->
+    <div class="bg-gradient-to-r from-brandDark to-gray-900 text-white rounded-2xl p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+      <div class="space-y-2 text-center md:text-left">
+        <h3 class="font-display font-bold text-2xl">Get Exclusive <span class="text-brandYellow">ShopZee</span> Deals!</h3>
+        <p class="text-sm text-gray-300">Subscribe for early access to Flash Sales, coupons & new arrivals.</p>
+      </div>
+      <form onsubmit="handleNewsletter(event)" class="flex w-full md:w-auto max-w-md bg-white/10 p-1.5 rounded-xl border border-white/20">
+        <input type="email" required placeholder="Enter your email address..." class="w-full px-4 py-2.5 bg-transparent text-white placeholder-gray-300 text-sm outline-none" />
+        <button type="submit" class="bg-brandYellow hover:bg-brandYellowDark text-brandDark font-bold px-5 py-2.5 rounded-lg text-sm shrink-0 transition-colors">Subscribe</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Professional Multi-Column Dark Footer -->
+  <footer class="bg-brandDark text-gray-300 mt-14 pt-12 pb-6 border-t-4 border-brandRed">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-gray-700">
+      <div class="space-y-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 bg-brandYellow text-brandRed rounded-lg flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-bag-shopping"></i></div>
+          <span class="font-display font-extrabold text-2xl text-white">Shop<span class="text-brandYellow">Zee</span></span>
+        </div>
+        <p class="text-xs text-gray-400 leading-relaxed">Your Smart Shopping Destination. Discover top brands, instant UPI/QR checkout, and seamless order tracking.</p>
+        <div class="flex gap-3 pt-1">
+          <a href="#" class="w-8 h-8 rounded-lg bg-gray-800 hover:bg-brandRed flex items-center justify-center transition-colors"><i class="fa-brands fa-facebook-f text-xs"></i></a>
+          <a href="#" class="w-8 h-8 rounded-lg bg-gray-800 hover:bg-brandRed flex items-center justify-center transition-colors"><i class="fa-brands fa-instagram text-xs"></i></a>
+          <a href="#" class="w-8 h-8 rounded-lg bg-gray-800 hover:bg-brandRed flex items-center justify-center transition-colors"><i class="fa-brands fa-x-twitter text-xs"></i></a>
+          <a href="#" class="w-8 h-8 rounded-lg bg-gray-800 hover:bg-brandRed flex items-center justify-center transition-colors"><i class="fa-brands fa-youtube text-xs"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-display font-bold text-white mb-3 text-sm uppercase tracking-wider">Quick Links</h4>
+        <ul class="space-y-2 text-xs">
+          <li><a href="#" onclick="filterByCategory('All'); return false;" class="hover:text-brandYellow transition-colors">Storefront Home</a></li>
+          <li><a href="#productsSection" class="hover:text-brandYellow transition-colors">Today's Best Deals</a></li>
+          <li><a href="#" onclick="openOrdersModal(); return false;" class="hover:text-brandYellow transition-colors">Track My Orders</a></li>
+          <li><a href="#" onclick="toggleDrawer('wishlistDrawer', true); return false;" class="hover:text-brandYellow transition-colors">Saved Wishlist</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-display font-bold text-white mb-3 text-sm uppercase tracking-wider">Customer Care</h4>
+        <ul class="space-y-2 text-xs">
+          <li><a href="#" onclick="toggleChat(true); return false;" class="hover:text-brandYellow transition-colors">ShopZee AI Assistant</a></li>
+          <li><a href="#" onclick="showToast('Free 7-day returns on all eligible orders.', 'info'); return false;" class="hover:text-brandYellow transition-colors">Returns & Refunds</a></li>
+          <li><a href="#" onclick="showToast('Standard delivery takes 2-4 business days.', 'info'); return false;" class="hover:text-brandYellow transition-colors">Shipping Information</a></li>
+          <li><a href="#" class="hover:text-brandYellow transition-colors">Privacy Policy & Terms</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-display font-bold text-white mb-3 text-sm uppercase tracking-wider">Contact Us</h4>
+        <ul class="space-y-2 text-xs text-gray-400">
+          <li><i class="fa-solid fa-location-dot text-brandYellow mr-2"></i> Chandigarh Road, Punjab, India</li>
+          <li><i class="fa-solid fa-envelope text-brandYellow mr-2"></i> support@shopzee.in</li>
+          <li><i class="fa-solid fa-phone text-brandYellow mr-2"></i> +91 1800-123-SHOP</li>
+        </ul>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-2">
+      <span>© 2026 ShopZee Marketplace. All rights reserved.</span>
+      <span class="flex items-center gap-2"><i class="fa-solid fa-lock text-green-500"></i> Secure UPI / QR Payments & Cash on Delivery</span>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- SLIDE-OVER SHOPPING CART DRAWER            -->
+  <!-- ========================================== -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleDrawer('cartDrawer', false)" class="drawer-overlay absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="drawer-panel absolute top-0 right-0 h-full w-full max-w-md bg-white dark:bg-gray-900 shadow-2xl flex flex-col">
+      <div class="p-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between bg-brandRed text-white">
+        <h3 class="font-display font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-cart-shopping"></i> Your Cart</h3>
+        <button onclick="toggleDrawer('cartDrawer', false)" class="w-8 h-8 rounded-lg hover:bg-red-700 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50 space-y-3">
+        <!-- Coupon Input -->
+        <div class="flex gap-2">
+          <input id="couponInput" type="text" placeholder="Coupon code (try SHOPZEE10)" class="flex-1 px-3 py-2 text-xs bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg outline-none uppercase" />
+          <button onclick="applyCoupon()" class="bg-brandDark dark:bg-brandYellow dark:text-brandDark text-white text-xs font-bold px-4 rounded-lg">Apply</button>
+        </div>
+        <div class="space-y-1.5 text-sm">
+          <div class="flex justify-between text-gray-600 dark:text-gray-300"><span>Subtotal</span><span id="cartSubtotal" class="font-semibold">₹0</span></div>
+          <div id="discountRow" class="hidden flex justify-between text-green-600"><span>Coupon Discount (10%)</span><span id="cartDiscount" class="font-semibold">-₹0</span></div>
+          <div class="flex justify-between text-gray-600 dark:text-gray-300"><span>Delivery Fee</span><span id="cartDelivery" class="font-semibold">₹49</span></div>
+          <div class="flex justify-between font-display font-bold text-lg pt-2 border-t border-gray-200 dark:border-gray-700"><span>Total</span><span id="cartTotal" class="text-brandRed">₹0</span></div>
+        </div>
+        <button onclick="openCheckoutFromCart()" class="w-full bg-brandRed hover:bg-brandRedDark text-white font-bold py-3 rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2">
+          Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- SLIDE-OVER WISHLIST DRAWER                 -->
+  <!-- ========================================== -->
+  <div id="wishlistDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleDrawer('wishlistDrawer', false)" class="drawer-overlay absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="drawer-panel absolute top-0 right-0 h-full w-full max-w-md bg-white dark:bg-gray-900 shadow-2xl flex flex-col">
+      <div class="p-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between bg-brandDark text-white">
+        <h3 class="font-display font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-heart text-brandRed"></i> Saved Wishlist</h3>
+        <button onclick="toggleDrawer('wishlistDrawer', false)" class="w-8 h-8 rounded-lg hover:bg-gray-700 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="wishlistItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- QUICK VIEW / PRODUCT DETAILS MODAL         -->
+  <!-- ========================================== -->
+  <div id="quickViewModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeModal('quickViewModal')" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div id="quickViewContent" class="relative bg-white dark:bg-gray-900 rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- CHECKOUT + DUMMY QR PAYMENT + ORDER PLACED -->
+  <!-- ========================================== -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeModal('checkoutModal')" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div class="relative bg-white dark:bg-gray-900 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
+      <!-- Header -->
+      <div id="checkoutHeader" class="flex items-center justify-between p-4 sm:p-5 border-b border-gray-200 dark:border-gray-800 bg-brandRed text-white">
+        <h3 class="font-display font-bold text-lg sm:text-xl flex items-center gap-2"><i class="fa-solid fa-shield-halved"></i> Secure Checkout</h3>
+        <button onclick="closeModal('checkoutModal')" class="w-8 h-8 rounded-lg hover:bg-red-700 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <!-- STEP 1: Shipping & Payment Method Selection -->
+      <form id="checkoutStepForm" onsubmit="handleCheckoutSubmit(event)" class="p-5 sm:p-6 space-y-4 text-sm">
+        <!-- Items Preview -->
+        <div class="bg-gray-50 dark:bg-gray-800/70 rounded-xl p-3 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-gray-500 flex justify-between">
+            <span>Order Summary</span>
+            <span id="checkoutItemCount">0 items</span>
+          </div>
+          <div id="checkoutItemsList" class="max-h-32 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-xs text-gray-500">Full Name</label>
+            <input id="checkoutName" type="text" required placeholder="Enter full name" class="w-full mt-1 px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg outline-none focus:border-brandRed" />
+          </div>
+          <div>
+            <label class="font-semibold text-xs text-gray-500">Phone Number</label>
+            <input id="checkoutPhone" type="tel" required placeholder="+91 98765 43210" class="w-full mt-1 px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg outline-none focus:border-brandRed" />
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-xs text-gray-500">Delivery Address</label>
+          <input id="checkoutAddress" type="text" required value="42 Model Town, Ludhiana, Punjab 141002" class="w-full mt-1 px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg outline-none focus:border-brandRed" />
+        </div>
+
+        <!-- Payment Method Radios -->
+        <div>
+          <label class="font-semibold text-xs text-gray-500 block mb-2">Choose Payment Method</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label id="payLabel-UPI" class="flex items-center gap-2.5 p-3 border-2 border-brandRed bg-red-50 dark:bg-red-900/20 rounded-xl cursor-pointer font-semibold text-xs transition-all">
+              <input type="radio" name="paymentMethod" value="UPI" checked onchange="togglePaymentOption('UPI')" class="accent-brandRed" />
+              <i class="fa-solid fa-qrcode text-brandRed text-base"></i>
+              <div>
+                <div>UPI / QR Code</div>
+                <div class="text-[10px] font-normal text-gray-500">GPay, PhonePe, Paytm</div>
+              </div>
+            </label>
+            <label id="payLabel-COD" class="flex items-center gap-2.5 p-3 border-2 border-gray-200 dark:border-gray-700 rounded-xl cursor-pointer font-semibold text-xs transition-all">
+              <input type="radio" name="paymentMethod" value="COD" onchange="togglePaymentOption('COD')" class="accent-brandRed" />
+              <i class="fa-solid fa-money-bill-wave text-green-600 text-base"></i>
+              <div>
+                <div>Cash on Delivery</div>
+                <div class="text-[10px] font-normal text-gray-500">Pay when delivered</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Dummy QR Code Box (Visible when UPI is selected) -->
+        <div id="upiQrBox" class="bg-gradient-to-br from-gray-50 to-red-50 dark:from-gray-800 dark:to-gray-800/80 border-2 border-dashed border-brandRed/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+          <div class="bg-white p-2.5 rounded-xl shadow-md border border-gray-200 shrink-0">
+            <img id="dummyQrImg" src="" alt="ShopZee UPI QR Code" class="w-32 h-32 object-contain" onerror="this.style.display='none'; document.getElementById('fallbackQrSvg').classList.remove('hidden');" />
+            <svg id="fallbackQrSvg" class="hidden w-32 h-32" viewBox="0 0 100 100" fill="#222">
+              <rect width="100" height="100" fill="#fff"/>
+              <rect x="5" y="5" width="28" height="28" fill="#222"/><rect x="9" y="9" width="20" height="20" fill="#fff"/><rect x="13" y="13" width="12" height="12" fill="#E53935"/>
+              <rect x="67" y="5" width="28" height="28" fill="#222"/><rect x="71" y="9" width="20" height="20" fill="#fff"/><rect x="75" y="13" width="12" height="12" fill="#E53935"/>
+              <rect x="5" y="67" width="28" height="28" fill="#222"/><rect x="9" y="71" width="20" height="20" fill="#fff"/><rect x="13" y="75" width="12" height="12" fill="#E53935"/>
+              <rect x="40" y="10" width="8" height="8"/><rect x="52" y="10" width="8" height="8"/><rect x="40" y="25" width="20" height="8"/>
+              <rect x="10" y="42" width="12" height="8"/><rect x="28" y="42" width="14" height="14"/><rect x="48" y="42" width="12" height="8"/><rect x="68" y="42" width="22" height="8"/>
+              <rect x="42" y="62" width="10" height="10"/><rect x="58" y="60" width="12" height="12"/><rect x="78" y="60" width="12" height="12"/>
+              <rect x="42" y="80" width="16" height="12"/><rect x="66" y="78" width="24" height="14"/>
+            </svg>
+          </div>
+          <div class="space-y-1.5 text-center sm:text-left">
+            <span class="inline-block bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full">SCAN & PAY (DEMO)</span>
+            <div class="font-display font-bold text-base">Pay <span id="qrPayAmount" class="text-brandRed">₹0</span> via UPI</div>
+            <div class="text-xs text-gray-500 dark:text-gray-300">UPI ID: <strong class="text-brandDark dark:text-white select-all">shopzee@upi</strong></div>
+            <div class="text-[11px] text-gray-400">Scan this dummy QR with any UPI app, then click <strong>"I Have Paid / Place Order"</strong> below.</div>
+          </div>
+        </div>
+
+        <!-- Totals -->
+        <div class="space-y-1 text-xs pt-2 border-t border-gray-200 dark:border-gray-800">
+          <div class="flex justify-between text-gray-500"><span>Subtotal</span><span id="checkoutSubtotal">₹0</span></div>
+          <div id="checkoutDiscountRow" class="hidden flex justify-between text-green-600"><span>Coupon Discount</span><span id="checkoutDiscount">-₹0</span></div>
+          <div class="flex justify-between text-gray-500"><span>Delivery</span><span id="checkoutDelivery">FREE</span></div>
+          <div class="flex justify-between font-display font-bold text-lg pt-1 text-brandDark dark:text-white">
+            <span>Payable Amount</span>
+            <span id="checkoutTotal" class="text-brandRed">₹0</span>
+          </div>
+        </div>
+
+        <button id="checkoutSubmitBtn" type="submit" class="w-full bg-brandRed hover:bg-brandRedDark text-white font-bold py-3.5 rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2 text-sm">
+          <i class="fa-solid fa-circle-check"></i> I Have Paid / Place Order
+        </button>
+      </form>
+
+      <!-- STEP 2: Verifying Payment Spinner -->
+      <div id="checkoutStepVerifying" class="hidden p-10 text-center space-y-4">
+        <div class="w-16 h-16 border-4 border-red-200 border-t-brandRed rounded-full animate-spin mx-auto"></div>
+        <h4 class="font-display font-bold text-xl">Verifying Your Payment...</h4>
+        <p class="text-xs text-gray-500">Please wait while we confirm your transaction securely.</p>
+      </div>
+
+      <!-- STEP 3: Order Placed Successfully Celebration -->
+      <div id="checkoutStepSuccess" class="hidden p-6 sm:p-8 text-center space-y-4">
+        <div class="success-pop w-20 h-20 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-4xl mx-auto shadow-md">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <div>
+          <span class="bg-green-100 text-green-700 text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">Order Confirmed</span>
+          <h3 class="font-display font-extrabold text-2xl sm:text-3xl mt-2">Order Placed Successfully! 🎉</h3>
+          <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">Thank you for shopping with <strong>ShopZee</strong>. Your order is being prepared.</p>
+        </div>
+        <div class="bg-gray-50 dark:bg-gray-800 rounded-2xl p-4 text-left space-y-2 text-xs border border-gray-100 dark:border-gray-700">
+          <div class="flex justify-between"><span class="text-gray-500">Order ID</span><strong id="successOrderId" class="text-brandRed font-display">SZ-2026-0000</strong></div>
+          <div class="flex justify-between"><span class="text-gray-500">Payment Method</span><strong id="successPayMethod">UPI / QR</strong></div>
+          <div class="flex justify-between"><span class="text-gray-500">Amount Paid</span><strong id="successTotal">₹0</strong></div>
+          <div class="flex justify-between"><span class="text-gray-500">Estimated Delivery</span><strong id="successEta" class="text-green-600">Dec 29, 2026</strong></div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <button onclick="closeModal('checkoutModal'); openOrdersModal();" class="flex-1 bg-brandRed hover:bg-brandRedDark text-white font-bold py-3 rounded-xl shadow text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-box-open"></i> View in My Orders
+          </button>
+          <button onclick="closeModal('checkoutModal')" class="flex-1 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 font-bold py-3 rounded-xl text-sm">
+            Continue Shopping
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MY ORDERS HISTORY & TRACKING MODAL         -->
+  <!-- ========================================== -->
+  <div id="ordersModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeModal('ordersModal')" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div class="relative bg-white dark:bg-gray-900 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="p-4 sm:p-5 bg-brandDark text-white flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg sm:text-xl flex items-center gap-2"><i class="fa-solid fa-box-open text-brandYellow"></i> My Orders</h3>
+        <button onclick="closeModal('ordersModal')" class="w-8 h-8 rounded-lg hover:bg-gray-700 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="ordersListContainer" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- WORKING SIGN IN / REGISTER AUTH MODAL      -->
+  <!-- ========================================== -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeModal('authModal')" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div class="relative bg-white dark:bg-gray-900 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-brandRed text-white p-5 flex justify-between items-center">
+        <div>
+          <h3 class="font-display font-bold text-xl">Welcome to Shop<span class="text-brandYellow">Zee</span></h3>
+          <p class="text-[11px] text-red-100">Sign in or create an account to save orders & wishlist.</p>
+        </div>
+        <button onclick="closeModal('authModal')" class="w-8 h-8 rounded-lg hover:bg-red-700 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <!-- Tabs -->
+      <div class="grid grid-cols-2 border-b border-gray-200 dark:border-gray-800 text-sm font-bold">
+        <button id="authTab-login" onclick="switchAuthTab('login')" class="py-3 border-b-2 border-brandRed text-brandRed">Sign In</button>
+        <button id="authTab-register" onclick="switchAuthTab('register')" class="py-3 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">Create Account</button>
+      </div>
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-3.5 text-sm">
+        <div>
+          <label class="text-xs font-semibold text-gray-500">Email Address</label>
+          <input id="loginEmail" type="email" required placeholder="you@example.com" class="w-full mt-1 px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-brandRed" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-500">Password</label>
+          <input id="loginPassword" type="password" required minlength="4" placeholder="••••••••" class="w-full mt-1 px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-brandRed" />
+        </div>
+        <button type="submit" class="w-full bg-brandRed hover:bg-brandRedDark text-white font-bold py-3 rounded-xl shadow-md transition-colors">Sign In</button>
+        <p class="text-[11px] text-center text-gray-400">Demo mode: enter any valid email & password (4+ chars).</p>
+      </form>
+      <!-- Register Form -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="hidden p-6 space-y-3.5 text-sm">
+        <div>
+          <label class="text-xs font-semibold text-gray-500">Full Name</label>
+          <input id="regName" type="text" required placeholder="Aarav Sharma" class="w-full mt-1 px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-brandRed" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-500">Email Address</label>
+          <input id="regEmail" type="email" required placeholder="aarav@example.com" class="w-full mt-1 px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-brandRed" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-500">Password</label>
+          <input id="regPassword" type="password" required minlength="4" placeholder="Minimum 4 characters" class="w-full mt-1 px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-brandRed" />
+        </div>
+        <button type="submit" class="w-full bg-brandYellow hover:bg-brandYellowDark text-brandDark font-bold py-3 rounded-xl shadow-md transition-colors">Create ShopZee Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- FLOATING AI SHOPPING ASSISTANT             -->
+  <!-- ========================================== -->
+  <div class="fixed bottom-5 right-5 z-40">
+    <!-- Chat Window -->
+    <div id="chatWindow" class="hidden mb-3 w-80 sm:w-96 bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 overflow-hidden flex flex-col h-[420px]">
+      <div class="bg-brandRed text-white p-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-brandYellow text-brandRed flex items-center justify-center font-bold"><i class="fa-solid fa-robot"></i></div>
+          <div>
+            <div class="font-display font-bold text-sm leading-none">ShopZee AI</div>
+            <div class="text-[10px] text-red-100 mt-0.5">Smart Shopping Assistant</div>
+          </div>
+        </div>
+        <button onclick="toggleChat(false)" class="hover:bg-red-700 w-7 h-7 rounded-lg flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs">
+        <div class="bg-gray-100 dark:bg-gray-800 p-2.5 rounded-xl rounded-tl-none max-w-[85%]">
+          Hi there! 👋 I'm <strong>ShopZee AI</strong>. Ask me for product recommendations, coupon codes, UPI/QR checkout help, delivery info, or returns!
+        </div>
+      </div>
+      <div class="p-2 border-t border-gray-200 dark:border-gray-800 flex gap-1.5 bg-gray-50 dark:bg-gray-800/60">
+        <input id="chatInput" onkeypress="if(event.key==='Enter') sendChat()" type="text" placeholder="Ask ShopZee AI..." class="flex-1 px-3 py-2 text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl outline-none" />
+        <button onclick="sendChat()" class="bg-brandRed text-white px-3.5 rounded-xl hover:bg-brandRedDark"><i class="fa-solid fa-paper-plane text-xs"></i></button>
+      </div>
+    </div>
+    <!-- Floating Trigger Button -->
+    <button onclick="toggleChat()" class="chat-pulse ml-auto w-14 h-14 rounded-full bg-brandRed hover:bg-brandRedDark text-brandYellow shadow-xl flex items-center justify-center text-2xl transition-transform hover:scale-105">
+      <i class="fa-solid fa-robot"></i>
+    </button>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT LOGIC                           -->
+  <!-- ========================================== -->
+  <script>
+    // 1. All 12 Categories with Emojis
+    const CATEGORIES = [
+      { id: 'All', name: 'All Products', icon: '🛍️' },
+      { id: 'Electronics', name: 'Electronics', icon: '📱' },
+      { id: 'Computers', name: 'Computers & Laptops', icon: '💻' },
+      { id: 'Fashion', name: 'Fashion & Clothing', icon: '👕' },
+      { id: 'Footwear', name: 'Footwear', icon: '👟' },
+      { id: 'Home', name: 'Home & Kitchen', icon: '🏠' },
+      { id: 'Accessories', name: 'Accessories', icon: '🎧' },
+      { id: 'Beauty', name: 'Beauty & Care', icon: '💄' },
+      { id: 'Toys', name: 'Toys & Games', icon: '🧸' },
+      { id: 'Books', name: 'Books', icon: '📚' },
+      { id: 'Sports', name: 'Sports & Fitness', icon: '🏋️' },
+      { id: 'Watches', name: 'Watches', icon: '⌚' },
+      { id: 'Bags', name: 'Bags & Luggage', icon: '🎒' },
+    ];
+
+    // 2. 36 Distinct Real Products (3 per Category)
+    const PRODUCTS = [
+      // Electronics (3)
+      {
+        id: 1, name: 'ProShot 5G Smartphone (256GB)', category: 'Electronics', brand: 'ProShot',
+        price: 32999, originalPrice: 41999, rating: 4.6, reviews: 2150, stock: 15, flash: false,
+        image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80',
+        specs: ['108MP Triple Camera', '120Hz AMOLED Display', '67W Fast Charging', 'Dual 5G SIM']
+      },
+      {
+        id: 2, name: 'Nova 4K Ultra HD Smart TV (55")', category: 'Electronics', brand: 'NovaVision',
+        price: 38990, originalPrice: 54990, rating: 4.7, reviews: 840, stock: 6, flash: true,
+        image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=80',
+        specs: ['4K HDR10+ Display', 'Dolby Atmos 30W Audio', 'Google TV Built-in', 'Bezel-less Metal Frame']
+      },
+      {
+        id: 3, name: 'AeroX Mirrorless Digital Camera', category: 'Electronics', brand: 'AeroX',
+        price: 49490, originalPrice: 64990, rating: 4.8, reviews: 420, stock: 4, flash: false,
+        image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80',
+        specs: ['24.2MP APS-C Sensor', '4K 60fps Video Recording', 'Fast Eye-AF Tracking', 'Wi-Fi & Bluetooth']
+      },
+
+      // Computers & Laptops (3)
+      {
+        id: 4, name: 'Apple MacBook Air M2 Laptop (13.6")', category: 'Computers', brand: 'Apple',
+        price: 89990, originalPrice: 114900, rating: 4.9, reviews: 980, stock: 5, flash: true,
+        image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80',
+        specs: ['Apple M2 8-Core Chip', '13.6" Liquid Retina Display', '18-Hour Battery', 'MagSafe 3 Charging']
+      },
+      {
+        id: 5, name: 'HyperBlade Gaming Laptop (RTX 4060)', category: 'Computers', brand: 'HyperBlade',
+        price: 76990, originalPrice: 98990, rating: 4.7, reviews: 612, stock: 8, flash: false,
+        image: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=600&q=80',
+        specs: ['Intel Core i7 13th Gen', '16GB DDR5 • 1TB NVMe SSD', '144Hz IPS Display', 'RGB Backlit Keyboard']
+      },
+      {
+        id: 6, name: 'KeyPro Mechanical RGB Keyboard', category: 'Computers', brand: 'KeyPro',
+        price: 3499, originalPrice: 5499, rating: 4.6, reviews: 1120, stock: 24, flash: false,
+        image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80',
+        specs: ['Hot-swappable Red Switches', 'Per-Key RGB Lighting', 'Braided USB-C Cable', 'Aluminum Top Frame']
+      },
+
+      // Fashion & Clothing (3)
+      {
+        id: 7, name: 'Classic Cotton Denim Jacket', category: 'Fashion', brand: 'TrendHive',
+        price: 1899, originalPrice: 3299, rating: 4.4, reviews: 510, stock: 14, flash: false,
+        image: 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=600&q=80',
+        specs: ['100% Pure Cotton Denim', 'Regular tailored fit', 'Twin chest pockets', 'Machine washable']
+      },
+      {
+        id: 8, name: 'Urban Fleece Pullover Hoodie', category: 'Fashion', brand: 'StreetVibe',
+        price: 1299, originalPrice: 2499, rating: 4.5, reviews: 780, stock: 20, flash: false,
+        image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80',
+        specs: ['Soft Brushed Fleece', 'Adjustable Drawstring Hood', 'Kangaroo Front Pocket', 'Breathable 320 GSM']
+      },
+      {
+        id: 9, name: 'Linen Casual Button-Down Shirt', category: 'Fashion', brand: 'AuraWear',
+        price: 1199, originalPrice: 2199, rating: 4.3, reviews: 390, stock: 17, flash: false,
+        image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=600&q=80',
+        specs: ['Pure Linen Blend', 'Relaxed Summer Fit', 'Mother-of-Pearl Buttons', 'Pre-shrunk Fabric']
+      },
+
+      // Footwear (3)
+      {
+        id: 10, name: 'Nike Air Max Pulse Running Sneakers', category: 'Footwear', brand: 'Nike',
+        price: 6495, originalPrice: 9995, rating: 4.6, reviews: 654, stock: 18, flash: true,
+        image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
+        specs: ['Point-loaded Air cushioning', 'Breathable textile upper', 'Durable rubber outsole', 'Lightweight comfort']
+      },
+      {
+        id: 11, name: 'Classic White Leather Court Shoes', category: 'Footwear', brand: 'SoleCraft',
+        price: 2499, originalPrice: 3999, rating: 4.5, reviews: 930, stock: 25, flash: false,
+        image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80',
+        specs: ['Full-grain faux leather', 'Memory foam insole', 'Anti-slip cupsole', 'Versatile everyday style']
+      },
+      {
+        id: 12, name: 'High-Top Trail Hiking Boots', category: 'Footwear', brand: 'PeakStride',
+        price: 4299, originalPrice: 6999, rating: 4.7, reviews: 315, stock: 10, flash: false,
+        image: 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=600&q=80',
+        specs: ['Waterproof membrane', 'Deep-lug Vibram grip', 'Reinforced ankle support', 'Shock-absorbing heel']
+      },
+
+      // Home & Kitchen (3)
+      {
+        id: 13, name: 'SmartBrew Automatic Espresso Maker', category: 'Home', brand: 'BrewMaster',
+        price: 8499, originalPrice: 12999, rating: 4.7, reviews: 289, stock: 7, flash: false,
+        image: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=600&q=80',
+        specs: ['15-Bar Italian pump', 'Milk frother wand', '1.5L removable water tank', 'Stainless steel body']
+      },
+      {
+        id: 14, name: 'Nordic Minimalist Table Lamp', category: 'Home', brand: 'LumaHome',
+        price: 1699, originalPrice: 2899, rating: 4.5, reviews: 460, stock: 19, flash: false,
+        image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80',
+        specs: ['Warm LED Bulb Included', 'Solid Oak Wood Base', 'Linen Diffuser Shade', '3-Step Dimmer Switch']
+      },
+      {
+        id: 15, name: 'Ceramic Non-Stick Cookware Set', category: 'Home', brand: 'ChefEase',
+        price: 3999, originalPrice: 6499, rating: 4.6, reviews: 520, stock: 13, flash: false,
+        image: 'https://images.unsplash.com/photo-1584990347449-a8d4c25e5f18?auto=format&fit=crop&w=600&q=80',
+        specs: ['5-Piece Kitchen Set', 'PTFE & PFOA Free', 'Induction Base Compatible', 'Tempered Glass Lids']
+      },
+
+      // Accessories (3)
+      {
+        id: 16, name: 'Sony WH-1000XM5 Wireless Headphones', category: 'Accessories', brand: 'Sony',
+        price: 24990, originalPrice: 34990, rating: 4.8, reviews: 1420, stock: 12, flash: true,
+        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+        specs: ['Active Noise Cancellation', '30-Hour Battery Life', 'Bluetooth 5.2 Multipoint', 'Ultra-comfort ear cups']
+      },
+      {
+        id: 17, name: 'Aviator Polarized UV400 Sunglasses', category: 'Accessories', brand: 'RayStyle',
+        price: 1599, originalPrice: 2999, rating: 4.5, reviews: 640, stock: 28, flash: false,
+        image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80',
+        specs: ['100% UV400 Protection', 'Anti-Glare Polarized Lens', 'Lightweight Metal Frame', 'Hard Carry Case Included']
+      },
+      {
+        id: 18, name: 'SoundPod Pro TWS Earbuds', category: 'Accessories', brand: 'SoundPod',
+        price: 2999, originalPrice: 5999, rating: 4.4, reviews: 1890, stock: 34, flash: false,
+        image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80',
+        specs: ['40-Hour Total Playtime', 'Quad Mic ENC Calling', 'IPX5 Sweat Resistant', 'USB-C Fast Charge']
+      },
+
+      // Beauty & Personal Care (3)
+      {
+        id: 19, name: 'LuxeGlow Hydrating Serum Trio', category: 'Beauty', brand: 'LuxeGlow',
+        price: 1299, originalPrice: 2499, rating: 4.6, reviews: 890, stock: 30, flash: false,
+        image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80',
+        specs: ['Vitamin C + Hyaluronic', 'Dermatologist tested', 'Paraben & sulfate free', 'All skin types']
+      },
+      {
+        id: 20, name: 'Velvet Bloom Eau De Parfum (100ml)', category: 'Beauty', brand: 'AromaLux',
+        price: 2199, originalPrice: 3699, rating: 4.7, reviews: 410, stock: 16, flash: false,
+        image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80',
+        specs: ['Long-lasting 12hr scent', 'Floral & Woody Notes', 'French Essential Oils', 'Gift-Ready Bottle']
+      },
+      {
+        id: 21, name: 'Matte Velvet Lip Color Palette', category: 'Beauty', brand: 'GlamStudio',
+        price: 899, originalPrice: 1499, rating: 4.5, reviews: 720, stock: 40, flash: false,
+        image: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=80',
+        specs: ['6 Rich Nude & Red Shades', 'Transfer-proof formula', 'Enriched with Shea Butter', 'Cruelty-free']
+      },
+
+      // Toys & Games (3)
+      {
+        id: 22, name: 'TurboBuilder Creative Block Set', category: 'Toys', brand: 'PlayJoy',
+        price: 1499, originalPrice: 2199, rating: 4.7, reviews: 240, stock: 19, flash: false,
+        image: 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&w=600&q=80',
+        specs: ['500+ Colorful pieces', 'Non-toxic ABS plastic', 'Ages 5+ STEM toy', 'Includes storage box']
+      },
+      {
+        id: 23, name: 'DualShock Wireless Game Controller', category: 'Toys', brand: 'GamerZ',
+        price: 3999, originalPrice: 5499, rating: 4.6, reviews: 580, stock: 12, flash: false,
+        image: 'https://images.unsplash.com/photo-1592840496694-26d035b52b48?auto=format&fit=crop&w=600&q=80',
+        specs: ['Dual Vibration Feedback', 'Bluetooth PC & Console', '20-Hour Rechargeable Battery', 'Ergonomic Textured Grip']
+      },
+      {
+        id: 24, name: 'Classic Wooden Chess Board Set', category: 'Toys', brand: 'GrandMaster',
+        price: 1199, originalPrice: 1999, rating: 4.8, reviews: 330, stock: 22, flash: false,
+        image: 'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=600&q=80',
+        specs: ['Handcrafted Magnetic Wood', 'Folding Travel Storage', '12" x 12" Tournament Feel', 'Felted Chess Pieces']
+      },
+
+      // Books (3)
+      {
+        id: 25, name: 'Atomic Habits – Hardcover Edition', category: 'Books', brand: 'Penguin',
+        price: 449, originalPrice: 799, rating: 4.9, reviews: 5400, stock: 50, flash: false,
+        image: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=600&q=80',
+        specs: ['Author: James Clear', '320 Pages Hardcover', 'International Bestseller', 'Self-improvement']
+      },
+      {
+        id: 26, name: 'The Psychology of Money', category: 'Books', brand: 'Jaico',
+        price: 349, originalPrice: 599, rating: 4.8, reviews: 3820, stock: 45, flash: false,
+        image: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&q=80',
+        specs: ['Author: Morgan Housel', '256 Pages Paperback', 'Finance & Investing', 'Timeless Lessons']
+      },
+      {
+        id: 27, name: 'Deep Work: Focused Success Rules', category: 'Books', brand: 'Grand Central',
+        price: 399, originalPrice: 650, rating: 4.7, reviews: 1940, stock: 31, flash: false,
+        image: 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=600&q=80',
+        specs: ['Author: Cal Newport', '304 Pages Paperback', 'Productivity Classic', 'Distraction-free guide']
+      },
+
+      // Sports & Fitness (3)
+      {
+        id: 28, name: 'HexFit Rubber Coated Dumbbell Set', category: 'Sports', brand: 'HexFit',
+        price: 2799, originalPrice: 4499, rating: 4.5, reviews: 175, stock: 11, flash: false,
+        image: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=600&q=80',
+        specs: ['Pair of 10kg dumbbells', 'Anti-roll hex design', 'Knurled chrome grip', 'Floor-safe rubber coating']
+      },
+      {
+        id: 29, name: 'ProGrip Anti-Slip Yoga Mat (6mm)', category: 'Sports', brand: 'ZenFlex',
+        price: 899, originalPrice: 1599, rating: 4.6, reviews: 860, stock: 35, flash: false,
+        image: 'https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?auto=format&fit=crop&w=600&q=80',
+        specs: ['Eco-friendly TPE foam', 'Double-sided textured grip', 'Includes carry strap', 'Lightweight & washable']
+      },
+      {
+        id: 30, name: 'MatchPro Stitched Leather Football', category: 'Sports', brand: 'StrikeX',
+        price: 999, originalPrice: 1799, rating: 4.4, reviews: 420, stock: 26, flash: false,
+        image: 'https://images.unsplash.com/photo-1575361204480-aadea25e6e68?auto=format&fit=crop&w=600&q=80',
+        specs: ['Official Size 5 Match Ball', 'Thermal-bonded PU panels', 'All-weather durability', 'High-air retention bladder']
+      },
+
+      // Watches (3)
+      {
+        id: 31, name: 'ChronoLux Minimalist Analog Watch', category: 'Watches', brand: 'ChronoLux',
+        price: 3299, originalPrice: 5999, rating: 4.7, reviews: 412, stock: 9, flash: false,
+        image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
+        specs: ['Stainless steel case', '50m water resistance', 'Sapphire crystal glass', '2-year warranty']
+      },
+      {
+        id: 32, name: 'PulseFit AMOLED Smart Watch', category: 'Watches', brand: 'PulseFit',
+        price: 4499, originalPrice: 7999, rating: 4.6, reviews: 1290, stock: 16, flash: false,
+        image: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=600&q=80',
+        specs: ['1.85" AMOLED Always-On', 'Bluetooth Calling', 'SpO2 & Heart Rate Monitor', '7-Day Battery Life']
+      },
+      {
+        id: 33, name: 'Heritage Leather Strap Chronograph', category: 'Watches', brand: 'TimeForge',
+        price: 5499, originalPrice: 8999, rating: 4.8, reviews: 295, stock: 7, flash: false,
+        image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=600&q=80',
+        specs: ['Japanese Quartz Movement', 'Genuine Italian Leather', 'Date & Stopwatch Dials', 'Gift Box Included']
+      },
+
+      // Bags & Luggage (3)
+      {
+        id: 34, name: 'Urban Nomad Leather Backpack', category: 'Bags', brand: 'Nomad',
+        price: 2199, originalPrice: 3999, rating: 4.5, reviews: 320, stock: 22, flash: false,
+        image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80',
+        specs: ['Fits 15.6" Laptop', 'Water-resistant lining', 'Ergonomic padded straps', 'Hidden anti-theft pocket']
+      },
+      {
+        id: 35, name: 'AeroShell Hardside Cabin Luggage', category: 'Bags', brand: 'SkyTrip',
+        price: 4299, originalPrice: 7499, rating: 4.6, reviews: 510, stock: 10, flash: false,
+        image: 'https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=600&q=80',
+        specs: ['55cm Cabin Size', '360° Silent Spinner Wheels', 'TSA Combination Lock', 'Polycarbonate Hard Shell']
+      },
+      {
+        id: 36, name: 'Canvas Weekender Travel Duffle', category: 'Bags', brand: 'TrailCo',
+        price: 1799, originalPrice: 3199, rating: 4.4, reviews: 280, stock: 18, flash: false,
+        image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80',
+        specs: ['45L Spacious Capacity', 'Heavy-duty cotton canvas', 'Separate shoe compartment', 'Detachable shoulder strap']
+      },
+    ];
+
+    // Persistent State Keys
+    const LS_USER = 'shopzee_user_v1';
+    const LS_ORDERS = 'shopzee_orders_v1';
+    const LS_CART = 'shopzee_cart_v1';
+    const LS_WISH = 'shopzee_wish_v1';
+
+    let state = {
+      category: 'All',
+      search: '',
+      cart: JSON.parse(localStorage.getItem(LS_CART) || '[]'),
+      wishlist: JSON.parse(localStorage.getItem(LS_WISH) || '[]'),
+      orders: JSON.parse(localStorage.getItem(LS_ORDERS) || '[]'),
+      user: JSON.parse(localStorage.getItem(LS_USER) || 'null'),
+      couponApplied: false,
+      checkoutItems: [], // holds items for either Cart checkout or Buy Now single-item checkout
+      checkoutSource: 'cart', // 'cart' | 'buynow'
+    };
+
+    const fmt = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+    // Initialize UI
+    function init() {
+      renderAuthHeader();
+      renderCategoryBar();
+      renderFlashDeals();
+      renderProducts();
+      updateCartUI();
+      updateWishlistUI();
+      updateOrdersBadge();
+      startCountdown();
+
+      // Close dropdowns when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#searchInput') && !e.target.closest('#searchSuggestions')) {
+          document.getElementById('searchSuggestions').classList.add('hidden');
+        }
+        if (!e.target.closest('#authHeaderContainer')) {
+          const menu = document.getElementById('userDropdownMenu');
+          if (menu) menu.classList.add('hidden');
+        }
+      });
+    }
+
+    // ==========================================
+    // WORKING SIGN IN / REGISTER & USER MENU
+    // ==========================================
+    function renderAuthHeader() {
+      const container = document.getElementById('authHeaderContainer');
+      if (state.user) {
+        const initials = state.user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+        container.innerHTML = `
+          <button onclick="toggleUserMenu()" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-red-700/80 hover:bg-red-700 text-xs font-semibold transition-colors">
+            <span class="w-7 h-7 rounded-full bg-brandYellow text-brandDark font-extrabold flex items-center justify-center text-[11px] shadow">${initials}</span>
+            <span class="hidden sm:inline max-w-[90px] truncate">${state.user.name.split(' ')[0]}</span>
+            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+          <div id="userDropdownMenu" class="hidden absolute right-0 mt-2 w-52 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden z-50 text-xs">
+            <div class="p-3 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+              <div class="font-bold truncate">${state.user.name}</div>
+              <div class="text-[11px] text-gray-500 truncate">${state.user.email}</div>
+            </div>
+            <button onclick="openOrdersModal(); toggleUserMenu(false)" class="w-full text-left px-3.5 py-2.5 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2.5 font-medium"><i class="fa-solid fa-box-open text-brandRed"></i> My Orders</button>
+            <button onclick="toggleDrawer('wishlistDrawer', true); toggleUserMenu(false)" class="w-full text-left px-3.5 py-2.5 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2.5 font-medium"><i class="fa-regular fa-heart text-brandRed"></i> Wishlist</button>
+            <button onclick="handleSignOut()" class="w-full text-left px-3.5 py-2.5 hover:bg-red-50 dark:hover:bg-red-900/20 text-brandRed border-t border-gray-100 dark:border-gray-800 flex items-center gap-2.5 font-bold"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <button onclick="openAuthModal('login')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-700/60 hover:bg-red-700 text-xs font-semibold transition-colors">
+            <i class="fa-regular fa-user"></i>
+            <span class="hidden sm:inline">Sign In</span>
+          </button>
+        `;
+      }
+    }
+
+    function toggleUserMenu(force) {
+      const menu = document.getElementById('userDropdownMenu');
+      if (menu) menu.classList.toggle('hidden', typeof force === 'boolean' ? !force : undefined);
+    }
+
+    function openAuthModal(tab = 'login') {
+      switchAuthTab(tab);
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('authTab-login').className = isLogin
+        ? 'py-3 border-b-2 border-brandRed text-brandRed'
+        : 'py-3 border-b-2 border-transparent text-gray-500 hover:text-gray-700';
+      document.getElementById('authTab-register').className = !isLogin
+        ? 'py-3 border-b-2 border-brandRed text-brandRed'
+        : 'py-3 border-b-2 border-transparent text-gray-500 hover:text-gray-700';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const rawName = email.split('@')[0].replace(/[._-]/g, ' ');
+      const name = rawName.replace(/\b\w/g, c => c.toUpperCase());
+      state.user = { name, email };
+      localStorage.setItem(LS_USER, JSON.stringify(state.user));
+      renderAuthHeader();
+      closeModal('authModal');
+      showToast(`Welcome back, ${state.user.name}!`, 'success');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      state.user = { name, email };
+      localStorage.setItem(LS_USER, JSON.stringify(state.user));
+      renderAuthHeader();
+      closeModal('authModal');
+      showToast(`Account created! Welcome, ${name} 🎉`, 'success');
+    }
+
+    function handleSignOut() {
+      state.user = null;
+      localStorage.removeItem(LS_USER);
+      renderAuthHeader();
+      showToast('You have signed out.', 'info');
+    }
+
+    // ==========================================
+    // CATEGORIES, SEARCH & PRODUCTS
+    // ==========================================
+    function renderCategoryBar() {
+      const bar = document.getElementById('categoryBar');
+      const sel = document.getElementById('searchCategory');
+      bar.innerHTML = CATEGORIES.map(c => `
+        <button onclick="filterByCategory('${c.id}')" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all ${state.category === c.id ? 'bg-brandRed text-white shadow' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}">
+          <span>${c.icon}</span><span>${c.name}</span>
+        </button>
+      `).join('');
+      if (sel.options.length === 1) {
+        CATEGORIES.slice(1).forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.name;
+          sel.appendChild(opt);
+        });
+      }
+    }
+
+    function filterByCategory(cat) {
+      state.category = cat;
+      document.getElementById('searchCategory').value = cat;
+      const obj = CATEGORIES.find(c => c.id === cat);
+      document.getElementById('currentCategoryTitle').textContent = obj ? obj.name : 'All Products';
+      renderCategoryBar();
+      renderProducts();
+      if (cat !== 'All') {
+        document.getElementById('productsSection').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function resetFilters() {
+      state.category = 'All';
+      state.search = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchCategory').value = 'All';
+      document.getElementById('sortSelect').value = 'featured';
+      document.getElementById('currentCategoryTitle').textContent = 'All Products';
+      renderCategoryBar();
+      renderProducts();
+    }
+
+    function handleSearch() {
+      state.search = document.getElementById('searchInput').value.trim().toLowerCase();
+      state.category = document.getElementById('searchCategory').value;
+      renderCategoryBar();
+      renderProducts();
+      showSearchSuggestions();
+    }
+
+    function showSearchSuggestions() {
+      const box = document.getElementById('searchSuggestions');
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      if (!q) { box.classList.add('hidden'); return; }
+      const matches = PRODUCTS.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q)).slice(0, 6);
+      if (!matches.length) {
+        box.innerHTML = `<div class="p-4 text-xs text-gray-500 text-center">No matching products found.</div>`;
+      } else {
+        box.innerHTML = matches.map(p => `
+          <div onclick="openQuickView(${p.id}); document.getElementById('searchSuggestions').classList.add('hidden')" class="flex items-center gap-3 p-2.5 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer border-b border-gray-100 dark:border-gray-700 last:border-0">
+            <img src="${p.image}" onerror="this.src='https://placehold.co/80x80/E53935/FFFFFF?text=Item'" class="w-10 h-10 rounded-lg object-cover shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-semibold truncate">${p.name}</div>
+              <div class="text-[11px] text-brandRed font-bold">${fmt(p.price)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      box.classList.remove('hidden');
+    }
+
+    // Build Product Card HTML with Working "Add to Cart" AND "Buy Now"
+    function productCardHTML(p) {
+      const disc = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+      const inWish = state.wishlist.includes(p.id);
+      const fallback = `https://placehold.co/400x400/E53935/FFFFFF?text=${encodeURIComponent(p.category)}`;
+      return `
+        <div class="product-card bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden flex flex-col">
+          <div class="relative aspect-square bg-gray-100 dark:bg-gray-800 overflow-hidden cursor-pointer" onclick="openQuickView(${p.id})">
+            <img src="${p.image}" onerror="this.src='${fallback}'" alt="${p.name}" loading="lazy" class="w-full h-full object-cover" />
+            <span class="absolute top-2.5 left-2.5 bg-brandRed text-white text-[10px] font-extrabold px-2 py-1 rounded-full shadow">-${disc}%</span>
+            <button onclick="event.stopPropagation(); toggleWishlist(${p.id})" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-gray-900/90 shadow flex items-center justify-center transition-transform hover:scale-110">
+              <i class="fa-${inWish ? 'solid text-brandRed' : 'regular text-gray-500'} fa-heart text-sm"></i>
+            </button>
+          </div>
+          <div class="p-4 flex flex-col flex-1 gap-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">${p.category} • ${p.brand}</div>
+            <h3 onclick="openQuickView(${p.id})" class="font-semibold text-sm leading-snug line-clamp-2 cursor-pointer hover:text-brandRed transition-colors">${p.name}</h3>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="bg-green-600 text-white font-bold px-1.5 py-0.5 rounded text-[10px]">${p.rating} ★</span>
+              <span class="text-gray-400 text-[11px]">(${p.reviews.toLocaleString()})</span>
+            </div>
+            <div class="flex items-baseline gap-2 mt-auto pt-1">
+              <span class="font-display font-extrabold text-lg text-brandDark dark:text-white">${fmt(p.price)}</span>
+              <span class="text-xs text-gray-400 line-through">${fmt(p.originalPrice)}</span>
+            </div>
+            <div class="text-[11px] font-semibold ${p.stock > 5 ? 'text-green-600' : 'text-amber-600'}">
+              ${p.stock > 5 ? '● In Stock' : `● Only ${p.stock} left!`}
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+              <button onclick="addToCart(${p.id})" class="bg-brandYellow hover:bg-brandYellowDark text-brandDark font-bold py-2 rounded-xl text-xs transition-colors flex items-center justify-center gap-1 shadow-sm">
+                <i class="fa-solid fa-cart-plus"></i> Add
+              </button>
+              <button onclick="buyNow(${p.id}, 1)" class="bg-brandRed hover:bg-brandRedDark text-white font-bold py-2 rounded-xl text-xs transition-colors flex items-center justify-center gap-1 shadow-sm">
+                <i class="fa-solid fa-bolt"></i> Buy Now
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFlashDeals() {
+      const deals = PRODUCTS.filter(p => p.flash);
+      document.getElementById('flashDealsGrid').innerHTML = deals.map(productCardHTML).join('');
+    }
+
+    function renderProducts() {
+      let list = PRODUCTS.filter(p => {
+        const matchCat = state.category === 'All' || p.category === state.category;
+        const matchQ = !state.search || p.name.toLowerCase().includes(state.search) || p.brand.toLowerCase().includes(state.search) || p.category.toLowerCase().includes(state.search);
+        return matchCat && matchQ;
+      });
+      const sort = document.getElementById('sortSelect').value;
+      if (sort === 'price-low') list.sort((a, b) => a.price - b.price);
+      if (sort === 'price-high') list.sort((a, b) => b.price - a.price);
+      if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+      if (sort === 'discount') list.sort((a, b) => ((b.originalPrice - b.price) / b.originalPrice) - ((a.originalPrice - a.price) / a.originalPrice));
+
+      document.getElementById('productCountBadge').textContent = `${list.length} items`;
+      document.getElementById('productsGrid').innerHTML = list.length
+        ? list.map(productCardHTML).join('')
+        : `<div class="col-span-full py-16 text-center text-gray-500">No products found matching your filter.</div>`;
+    }
+
+    // ==========================================
+    // CART LOGIC (Persisted)
+    // ==========================================
+    function addToCart(id, qty = 1) {
+      const prod = PRODUCTS.find(p => p.id === id);
+      if (!prod) return;
+      const existing = state.cart.find(item => item.id === id);
+      if (existing) existing.qty += qty;
+      else state.cart.push({ id, qty });
+      localStorage.setItem(LS_CART, JSON.stringify(state.cart));
+      updateCartUI(true);
+      showToast(`Added "${prod.name.slice(0, 22)}..." to cart!`, 'success');
+    }
+
+    function updateCartQty(id, delta) {
+      const item = state.cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) state.cart = state.cart.filter(i => i.id !== id);
+      localStorage.setItem(LS_CART, JSON.stringify(state.cart));
+      updateCartUI();
+    }
+
+    function calcTotals(items, useCoupon = false) {
+      const subtotal = items.reduce((sum, item) => {
+        const p = PRODUCTS.find(x => x.id === item.id);
+        return sum + (p ? p.price * item.qty : 0);
+      }, 0);
+      const discount = useCoupon ? Math.round(subtotal * 0.1) : 0;
+      const delivery = subtotal === 0 || subtotal >= 499 ? 0 : 49;
+      return { subtotal, discount, delivery, total: subtotal - discount + delivery };
+    }
+
+    function updateCartUI(animate = false) {
+      const totalItems = state.cart.reduce((s, i) => s + i.qty, 0);
+      const badge = document.getElementById('cartBadge');
+      badge.textContent = totalItems;
+      if (animate) {
+        badge.classList.remove('badge-pop');
+        void badge.offsetWidth;
+        badge.classList.add('badge-pop');
+      }
+      const box = document.getElementById('cartItemsContainer');
+      if (!state.cart.length) {
+        box.innerHTML = `<div class="py-16 text-center text-gray-400 text-sm"><i class="fa-solid fa-cart-shopping text-4xl mb-3 opacity-30 block"></i>Your cart is empty.</div>`;
+      } else {
+        box.innerHTML = state.cart.map(item => {
+          const p = PRODUCTS.find(x => x.id === item.id);
+          if (!p) return '';
+          return `
+            <div class="flex gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-xl">
+              <img src="${p.image}" onerror="this.src='https://placehold.co/80x80/E53935/FFFFFF?text=Item'" class="w-16 h-16 rounded-lg object-cover shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-semibold line-clamp-1">${p.name}</div>
+                <div class="text-sm font-bold text-brandRed mt-0.5">${fmt(p.price)}</div>
+                <div class="flex items-center gap-2 mt-2">
+                  <button onclick="updateCartQty(${p.id}, -1)" class="w-6 h-6 rounded bg-gray-200 dark:bg-gray-700 font-bold text-xs">-</button>
+                  <span class="text-xs font-bold">${item.qty}</span>
+                  <button onclick="updateCartQty(${p.id}, 1)" class="w-6 h-6 rounded bg-gray-200 dark:bg-gray-700 font-bold text-xs">+</button>
+                  <button onclick="updateCartQty(${p.id}, -${item.qty})" class="ml-auto text-gray-400 hover:text-brandRed text-xs"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      const { subtotal, discount, delivery, total } = calcTotals(state.cart, state.couponApplied);
+      document.getElementById('cartSubtotal').textContent = fmt(subtotal);
+      document.getElementById('discountRow').classList.toggle('hidden', !state.couponApplied || subtotal === 0);
+      document.getElementById('cartDiscount').textContent = '-' + fmt(discount);
+      document.getElementById('cartDelivery').textContent = delivery === 0 ? 'FREE' : fmt(delivery);
+      document.getElementById('cartTotal').textContent = fmt(total);
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById('couponInput').value.trim().toUpperCase();
+      if (code === 'SHOPZEE10') {
+        state.couponApplied = true;
+        updateCartUI();
+        showToast('Coupon SHOPZEE10 applied! 10% OFF.', 'success');
+      } else {
+        showToast('Invalid coupon. Try SHOPZEE10', 'error');
+      }
+    }
+
+    function copyCoupon() {
+      const el = document.createElement('textarea');
+      el.value = 'SHOPZEE10';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      showToast('Copied code SHOPZEE10! Apply in cart.', 'success');
+    }
+
+    // ==========================================
+    // WISHLIST LOGIC (Persisted)
+    // ==========================================
+    function toggleWishlist(id) {
+      const idx = state.wishlist.indexOf(id);
+      if (idx > -1) {
+        state.wishlist.splice(idx, 1);
+        showToast('Removed from wishlist', 'info');
+      } else {
+        state.wishlist.push(id);
+        showToast('Saved to wishlist ❤️', 'success');
+      }
+      localStorage.setItem(LS_WISH, JSON.stringify(state.wishlist));
+      updateWishlistUI();
+      renderFlashDeals();
+      renderProducts();
+    }
+
+    function updateWishlistUI() {
+      document.getElementById('wishlistBadge').textContent = state.wishlist.length;
+      const box = document.getElementById('wishlistItemsContainer');
+      if (!state.wishlist.length) {
+        box.innerHTML = `<div class="py-16 text-center text-gray-400 text-sm"><i class="fa-regular fa-heart text-4xl mb-3 opacity-30 block"></i>No saved items yet.</div>`;
+        return;
+      }
+      box.innerHTML = state.wishlist.map(id => {
+        const p = PRODUCTS.find(x => x.id === id);
+        if (!p) return '';
+        return `
+          <div class="flex gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-xl items-center">
+            <img src="${p.image}" onerror="this.src='https://placehold.co/80x80/E53935/FFFFFF?text=Item'" class="w-14 h-14 rounded-lg object-cover shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-semibold line-clamp-1">${p.name}</div>
+              <div class="text-sm font-bold text-brandRed">${fmt(p.price)}</div>
+            </div>
+            <button onclick="addToCart(${p.id}); toggleWishlist(${p.id})" class="bg-brandYellow text-brandDark text-xs font-bold px-2.5 py-1.5 rounded-lg">Move</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // QUICK VIEW MODAL
+    // ==========================================
+    function openQuickView(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      const disc = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+      const fallback = `https://placehold.co/500x500/E53935/FFFFFF?text=${encodeURIComponent(p.category)}`;
+      document.getElementById('quickViewContent').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2">
+          <div class="bg-gray-100 dark:bg-gray-800 aspect-square md:aspect-auto">
+            <img src="${p.image}" onerror="this.src='${fallback}'" class="w-full h-full object-cover" />
+          </div>
+          <div class="p-6 flex flex-col gap-3">
+            <button onclick="closeModal('quickViewModal')" class="self-end text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <div class="text-xs font-bold text-brandRed uppercase">${p.category} • ${p.brand}</div>
+            <h2 class="font-display font-bold text-2xl leading-tight">${p.name}</h2>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="bg-green-600 text-white font-bold px-2 py-0.5 rounded">${p.rating} ★</span>
+              <span class="text-gray-500">${p.reviews.toLocaleString()} verified reviews</span>
+            </div>
+            <div class="flex items-baseline gap-3 pt-1">
+              <span class="font-display font-extrabold text-3xl text-brandRed">${fmt(p.price)}</span>
+              <span class="text-sm text-gray-400 line-through">${fmt(p.originalPrice)}</span>
+              <span class="text-xs font-bold text-green-600">Save ${disc}%</span>
+            </div>
+            <ul class="space-y-1.5 text-xs text-gray-600 dark:text-gray-300 py-2 border-y border-gray-100 dark:border-gray-800">
+              ${p.specs.map(s => `<li><i class="fa-solid fa-circle-check text-green-600 mr-2"></i>${s}</li>`).join('')}
+            </ul>
+            <div class="flex gap-3 pt-2 mt-auto">
+              <button onclick="addToCart(${p.id}); closeModal('quickViewModal')" class="flex-1 bg-brandYellow hover:bg-brandYellowDark text-brandDark font-bold py-3 rounded-xl shadow text-sm">Add to Cart</button>
+              <button onclick="closeModal('quickViewModal'); buyNow(${p.id}, 1)" class="flex-1 bg-brandRed hover:bg-brandRedDark text-white font-bold py-3 rounded-xl shadow text-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-bolt"></i> Buy Now</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('quickViewModal').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // BUY NOW + DUMMY QR PAYMENT + ORDER PLACED
+    // ==========================================
+    function buyNow(id, qty = 1) {
+      state.checkoutItems = [{ id, qty }];
+      state.checkoutSource = 'buynow';
+      openCheckoutUI();
+    }
+
+    function openCheckoutFromCart() {
+      if (!state.cart.length) {
+        showToast('Your cart is empty! Add products first.', 'error');
+        return;
+      }
+      state.checkoutItems = state.cart.map(i => ({ ...i }));
+      state.checkoutSource = 'cart';
+      toggleDrawer('cartDrawer', false);
+      openCheckoutUI();
+    }
+
+    function openCheckoutUI() {
+      // Reset steps
+      document.getElementById('checkoutStepForm').classList.remove('hidden');
+      document.getElementById('checkoutStepVerifying').classList.add('hidden');
+      document.getElementById('checkoutStepSuccess').classList.add('hidden');
+      document.getElementById('checkoutHeader').classList.remove('hidden');
+
+      // Pre-fill name if logged in
+      document.getElementById('checkoutName').value = state.user ? state.user.name : 'Aarav Sharma';
+
+      // Render items
+      const totalQty = state.checkoutItems.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('checkoutItemCount').textContent = `${totalQty} item${totalQty > 1 ? 's' : ''}`;
+      document.getElementById('checkoutItemsList').innerHTML = state.checkoutItems.map(item => {
+        const p = PRODUCTS.find(x => x.id === item.id);
+        return `
+          <div class="flex items-center gap-2.5 text-xs">
+            <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold truncate">${p.name}</div>
+              <div class="text-gray-500">Qty: ${item.qty} × ${fmt(p.price)}</div>
+            </div>
+            <div class="font-bold">${fmt(p.price * item.qty)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const useCoupon = state.checkoutSource === 'cart' && state.couponApplied;
+      const { subtotal, discount, delivery, total } = calcTotals(state.checkoutItems, useCoupon);
+      document.getElementById('checkoutSubtotal').textContent = fmt(subtotal);
+      document.getElementById('checkoutDiscountRow').classList.toggle('hidden', discount === 0);
+      document.getElementById('checkoutDiscount').textContent = '-' + fmt(discount);
+      document.getElementById('checkoutDelivery').textContent = delivery === 0 ? 'FREE' : fmt(delivery);
+      document.getElementById('checkoutTotal').textContent = fmt(total);
+      document.getElementById('qrPayAmount').textContent = fmt(total);
+
+      // Build dummy QR image URL via public QR generator API (with inline SVG fallback)
+      const upiUri = `upi://pay?pa=shopzee@upi&pn=ShopZee&am=${total}&cu=INR&tn=ShopZee%20Order`;
+      const qrImg = document.getElementById('dummyQrImg');
+      qrImg.style.display = 'block';
+      document.getElementById('fallbackQrSvg').classList.add('hidden');
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUri)}`;
+
+      // Default to UPI / QR
+      document.querySelector('input[name="paymentMethod"][value="UPI"]').checked = true;
+      togglePaymentOption('UPI');
+
+      document.getElementById('checkoutModal').classList.remove('hidden');
+    }
+
+    function togglePaymentOption(method) {
+      const isUpi = method === 'UPI';
+      document.getElementById('upiQrBox').classList.toggle('hidden', !isUpi);
+      document.getElementById('payLabel-UPI').className = isUpi
+        ? 'flex items-center gap-2.5 p-3 border-2 border-brandRed bg-red-50 dark:bg-red-900/20 rounded-xl cursor-pointer font-semibold text-xs transition-all'
+        : 'flex items-center gap-2.5 p-3 border-2 border-gray-200 dark:border-gray-700 rounded-xl cursor-pointer font-semibold text-xs transition-all';
+      document.getElementById('payLabel-COD').className = !isUpi
+        ? 'flex items-center gap-2.5 p-3 border-2 border-brandRed bg-red-50 dark:bg-red-900/20 rounded-xl cursor-pointer font-semibold text-xs transition-all'
+        : 'flex items-center gap-2.5 p-3 border-2 border-gray-200 dark:border-gray-700 rounded-xl cursor-pointer font-semibold text-xs transition-all';
+      document.getElementById('checkoutSubmitBtn').innerHTML = isUpi
+        ? '<i class="fa-solid fa-circle-check"></i> I Have Paid / Place Order'
+        : '<i class="fa-solid fa-box"></i> Confirm Cash on Delivery Order';
+    }
+
+    function handleCheckoutSubmit(e) {
+      e.preventDefault();
+      const method = document.querySelector('input[name="paymentMethod"]:checked').value;
+      const address = document.getElementById('checkoutAddress').value.trim();
+      const useCoupon = state.checkoutSource === 'cart' && state.couponApplied;
+      const { total } = calcTotals(state.checkoutItems, useCoupon);
+
+      // Show verifying payment spinner (1.4s)
+      document.getElementById('checkoutStepForm').classList.add('hidden');
+      document.getElementById('checkoutStepVerifying').classList.remove('hidden');
+
+      setTimeout(() => {
+        const orderId = 'SZ-2026-' + Math.floor(1000 + Math.random() * 9000);
+        const now = new Date();
+        const eta = new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        const orderObj = {
+          id: orderId,
+          date: now.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+          eta,
+          total,
+          method: method === 'UPI' ? 'UPI / QR Code (Paid)' : 'Cash on Delivery',
+          address,
+          statusStep: 1, // 0=Placed, 1=Confirmed, 2=Processing, 3=Shipped, 4=Out for Delivery, 5=Delivered
+          items: state.checkoutItems.map(i => {
+            const p = PRODUCTS.find(x => x.id === i.id);
+            return { id: p.id, name: p.name, image: p.image, price: p.price, qty: i.qty };
+          })
+        };
+
+        state.orders.unshift(orderObj);
+        localStorage.setItem(LS_ORDERS, JSON.stringify(state.orders));
+        updateOrdersBadge();
+
+        // Clear cart only if checkout came from cart
+        if (state.checkoutSource === 'cart') {
+          state.cart = [];
+          state.couponApplied = false;
+          localStorage.setItem(LS_CART, JSON.stringify(state.cart));
+          updateCartUI();
+        }
+
+        // Populate Success Screen
+        document.getElementById('successOrderId').textContent = orderId;
+        document.getElementById('successPayMethod').textContent = orderObj.method;
+        document.getElementById('successTotal').textContent = fmt(total);
+        document.getElementById('successEta').textContent = eta;
+
+        document.getElementById('checkoutStepVerifying').classList.add('hidden');
+        document.getElementById('checkoutHeader').classList.add('hidden');
+        document.getElementById('checkoutStepSuccess').classList.remove('hidden');
+        showToast(`Order ${orderId} placed successfully! 🎉`, 'success');
+      }, 1400);
+    }
+
+    // ==========================================
+    // MY ORDERS HISTORY & TRACKING TIMELINE
+    // ==========================================
+    function updateOrdersBadge() {
+      document.getElementById('ordersBadge').textContent = state.orders.length;
+    }
+
+    function openOrdersModal() {
+      const box = document.getElementById('ordersListContainer');
+      const steps = ['Placed', 'Confirmed', 'Processing', 'Shipped', 'Out for Delivery', 'Delivered'];
+      if (!state.orders.length) {
+        box.innerHTML = `
+          <div class="py-16 text-center text-gray-400 space-y-2">
+            <i class="fa-solid fa-box-open text-5xl opacity-30"></i>
+            <div class="font-semibold text-sm">You haven't placed any orders yet.</div>
+            <p class="text-xs">Click <strong>Buy Now</strong> on any product to try our UPI/QR checkout!</p>
+          </div>
+        `;
+      } else {
+        box.innerHTML = state.orders.map(order => `
+          <div class="border border-gray-200 dark:border-gray-700 rounded-2xl p-4 space-y-3 bg-gray-50/50 dark:bg-gray-800/40">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200 dark:border-gray-700 text-xs">
+              <div>
+                <span class="font-display font-bold text-sm text-brandRed">${order.id}</span>
+                <span class="text-gray-400 ml-2">Placed on ${order.date}</span>
+              </div>
+              <span class="bg-green-100 text-green-700 font-bold px-2.5 py-0.5 rounded-full text-[10px]">${order.method}</span>
+            </div>
+            <div class="space-y-2">
+              ${order.items.map(it => `
+                <div class="flex items-center gap-3 text-xs">
+                  <img src="${it.image}" class="w-12 h-12 rounded-lg object-cover shrink-0" />
+                  <div class="flex-1 min-w-0">
+                    <div class="font-semibold truncate">${it.name}</div>
+                    <div class="text-gray-500">Qty: ${it.qty} • ${fmt(it.price)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <!-- Visual Order Status Timeline -->
+            <div class="pt-2">
+              <div class="grid grid-cols-6 gap-1 text-center">
+                ${steps.map((s, idx) => {
+                  const done = idx <= order.statusStep;
+                  return `
+                    <div class="flex flex-col items-center gap-1">
+                      <div class="w-5 h-5 rounded-full text-[9px] font-bold flex items-center justify-center ${done ? 'bg-green-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-500'}">
+                        ${done ? '<i class="fa-solid fa-check"></i>' : idx + 1}
+                      </div>
+                      <span class="text-[9px] leading-tight ${done ? 'font-bold text-green-700 dark:text-green-400' : 'text-gray-400'}">${s}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            <div class="flex flex-wrap justify-between items-center text-xs pt-2 border-t border-gray-200 dark:border-gray-700">
+              <span class="text-gray-500">Est. Delivery: <strong>${order.eta}</strong></span>
+              <span class="font-display font-bold text-sm">Total: ${fmt(order.total)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('ordersModal').classList.remove('hidden');
+    }
+
+    // Drawer / Modal Helpers
+    function toggleDrawer(id, open) { document.getElementById(id).classList.toggle('hidden', !open); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // Dark Mode Toggle
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('darkModeIcon').className = isDark ? 'fa-solid fa-sun text-brandYellow text-sm' : 'fa-solid fa-moon text-sm';
+    }
+
+    // Flash Deals Ticking Timer
+    function startCountdown() {
+      let secs = 5 * 3600 + 42 * 60 + 19;
+      setInterval(() => {
+        if (secs <= 0) secs = 6 * 3600;
+        secs--;
+        document.getElementById('timer-h').textContent = String(Math.floor(secs / 3600)).padStart(2, '0');
+        document.getElementById('timer-m').textContent = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+        document.getElementById('timer-s').textContent = String(secs % 60).padStart(2, '0');
+      }, 1000);
+    }
+
+    // ShopZee AI Chatbot
+    function toggleChat(force) {
+      const w = document.getElementById('chatWindow');
+      w.classList.toggle('hidden', typeof force === 'boolean' ? !force : undefined);
+    }
+
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      const box = document.getElementById('chatMessages');
+      box.innerHTML += `<div class="bg-brandRed text-white p-2.5 rounded-xl rounded-tr-none max-w-[85%] ml-auto">${text}</div>`;
+      const q = text.toLowerCase();
+      let reply = `We have 36+ products across 12 categories! Try clicking <strong>Buy Now</strong> for instant UPI/QR checkout or use code <strong>SHOPZEE10</strong> in your cart.`;
+      if (q.includes('delivery') || q.includes('ship')) reply = `🚚 We offer <strong>FREE Delivery</strong> on all orders above ₹499! Standard shipping takes 2–4 business days.`;
+      else if (q.includes('return') || q.includes('refund')) reply = `🔄 ShopZee has a hassle-free <strong>7-Day Return & Replacement</strong> policy on eligible products.`;
+      else if (q.includes('qr') || q.includes('upi') || q.includes('pay')) reply = `📱 Just click <strong>Buy Now</strong> on any product, choose <strong>UPI / QR Code</strong>, scan the dummy QR, and click <strong>I Have Paid / Place Order</strong>!`;
+      else if (q.includes('order') || q.includes('track')) reply = `📦 Click the <strong>My Orders</strong> button in the top navbar to view your placed orders and live status timeline.`;
+      else if (q.includes('coupon') || q.includes('discount') || q.includes('offer')) reply = `🎟️ Use promo code <strong>SHOPZEE10</strong> inside your cart for an instant 10% discount!`;
+
+      setTimeout(() => {
+        box.innerHTML += `<div class="bg-gray-100 dark:bg-gray-800 p-2.5 rounded-xl rounded-tl-none max-w-[85%]">${reply}</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 400);
+    }
+
+    function handleNewsletter(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Subscribed to ShopZee deals! 🎉', 'success');
+    }
+
+    // Toast Notifications
+    function showToast(msg, type = 'success') {
+      const colors = { success: 'bg-green-600', error: 'bg-brandRed', info: 'bg-brandDark' };
+      const t = document.createElement('div');
+      t.className = `toast-enter pointer-events-auto ${colors[type] || colors.info} text-white px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2`;
+      t.innerHTML = `<i class="fa-solid fa-${type === 'error' ? 'circle-exclamation' : 'circle-check'}"></i><span>${msg}</span>`;
+      document.getElementById('toastContainer').appendChild(t);
+      setTimeout(() => t.remove(), 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
